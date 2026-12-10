@@ -109,6 +109,102 @@ html,body{margin:0;min-height:100%;background:#EDEDEA}
     </main>
   </sc-if>
 
+
+  <!-- ================= AUTH: WELCOME ================= -->
+  <sc-if value="{{isWelcome}}" hint-placeholder-val="{{ false }}">
+    <main class="w-screen" style="height: 844px; position: relative; overflow: hidden; background: #000000; color: #F7F4E8">
+      <div class="ph-{{welcomeImg}}" style="position: absolute; inset: 0; background-size: cover; background-position: center; background-color: #3B4527"></div>
+      <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.15) 0%, rgba(0,0,0,.55) 50%, rgba(0,0,0,.92) 100%)"></div>
+      <div style="position: absolute; left: 20px; right: 20px; bottom: 40px; display: flex; flex-direction: column; gap: 12px">
+        <h1 style="margin: 0 0 4px; font-size: 32px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em">Your wellness life<br>in Seoul starts here</h1>
+        <p style="margin: 0 0 14px; font-size: 14px; color: #D6D9CC; font-weight: 600">Classes, buddies and circles made for international students.</p>
+        <button type="button" onClick="{{goSignup}}" class="w-btn w-lime" style="font: inherit; width: 100%; min-height: 56px; border-radius: 999px; border: 0; background: #DCFF7A; color: #111111; font-size: 16px; font-weight: 800; cursor: pointer">Create account</button>
+        <button type="button" onClick="{{socialGoogle}}" class="w-btn" style="font: inherit; width: 100%; min-height: 56px; border-radius: 999px; border: 0; background: #FFFFFF; color: #111111; font-size: 15px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.6a4.8 4.8 0 0 1-2.1 3.2v2.6h3.4c2-1.8 3.1-4.5 3.1-7.6z"/><path fill="#34A853" d="M12 22c2.8 0 5.2-.9 6.9-2.5l-3.4-2.6c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.7v2.7A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.2 13.6a6 6 0 0 1 0-3.8V7.1H2.7a10 10 0 0 0 0 9.2z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.9.5 4 1.5l3-3A10 10 0 0 0 2.7 7.1l3.5 2.7C7 7.7 9.3 5.9 12 5.9z"/></svg>Continue with Google</button>
+        <button type="button" onClick="{{socialApple}}" class="w-btn" style="font: inherit; width: 100%; min-height: 56px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #FFFFFF; font-size: 15px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9a5 5 0 0 0-4.2 2.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>Continue with Apple</button>
+        <button type="button" onClick="{{goLogin}}" class="w-btn" style="font: inherit; background: transparent; border: 0; color: #F7F4E8; font-size: 14px; font-weight: 700; padding: 10px; cursor: pointer">Already have an account? <u>Log in</u></button>
+      </div>
+    </main>
+  </sc-if>
+
+  <!-- ================= AUTH: SIGN UP ================= -->
+  <sc-if value="{{isSignup}}" hint-placeholder-val="{{ false }}">
+    <main class="w-screen" style="height: 844px; padding: 54px 20px 32px; box-sizing: border-box; background: #FFFFFF; display: flex; flex-direction: column; gap: 22px">
+      <header style="height: 56px; flex: none; display: flex; align-items: center; justify-content: space-between"><button type="button" class="w-btn" onClick="{{authBack}}" aria-label="Back" style="width: 40px; height: 40px; border-radius: 999px; border: 0; background: #F2F2F0; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><div style="display: flex; gap: 6px" aria-hidden="true"><sc-for list="{{signupDots}}" as="sd" hint-placeholder-count="3"><span style="{{sd.style}}"></span></sc-for></div><span style="width: 40px"></span></header>
+      <sc-if value="{{signupStep0}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 8px"><h1 style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em">Create your account</h1><p style="margin: 0; font-size: 14px; font-weight: 600; color: #767676; line-height: 1.5">Use your university email to get the student price.</p></div>
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 800; color: #111111">Email</span><input id="su-email" type="email" value="{{fEmail}}" onChange="{{onEmail}}" placeholder="you@university.ac.kr" autocomplete="email" class="w-field" style="font: inherit; font-size: 16px; padding: 15px 16px; border: 0; border-radius: 16px; background: #F6F6F3; color: #111111; width: 100%; box-sizing: border-box"></label>
+          <label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 800; color: #111111">Password</span><input id="su-pw" type="password" value="{{fPw}}" onChange="{{onPw}}" placeholder="8+ characters, letters & numbers" autocomplete="new-password" class="w-field" style="font: inherit; font-size: 16px; padding: 15px 16px; border: 0; border-radius: 16px; background: #F6F6F3; color: #111111; width: 100%; box-sizing: border-box"></label>
+          <label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 800; color: #111111">Confirm password</span><input id="su-pw2" type="password" value="{{fPw2}}" onChange="{{onPw2}}" placeholder="Type it again" autocomplete="new-password" class="w-field" style="font: inherit; font-size: 16px; padding: 15px 16px; border: 0; border-radius: 16px; background: #F6F6F3; color: #111111; width: 100%; box-sizing: border-box"></label>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{pwRules}}" as="pr" hint-placeholder-count="2"><span style="{{pr.style}}">{{pr.t}}</span></sc-for></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{signupStep1}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 8px"><h1 style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em">Tell us about you</h1><p style="margin: 0; font-size: 14px; font-weight: 600; color: #767676; line-height: 1.5">Buddies see your first name and school only.</p></div>
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 800; color: #111111">First name</span><input id="su-name" type="text" value="{{fName}}" onChange="{{onFName}}" placeholder="e.g. Maya" autocomplete="given-name" class="w-field" style="font: inherit; font-size: 16px; padding: 15px 16px; border: 0; border-radius: 16px; background: #F6F6F3; color: #111111; width: 100%; box-sizing: border-box"></label>
+          <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 800; color: #111111">University</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{uniItems}}" as="u" hint-placeholder-count="4"><button type="button" class="w-btn" aria-pressed="{{u.pressed}}" onClick="{{u.toggle}}" style="{{u.style}}">{{u.label}}</button></sc-for></div></div>
+          <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 800; color: #111111">Where are you from?</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{natItems}}" as="n" hint-placeholder-count="4"><button type="button" class="w-btn" aria-pressed="{{n.pressed}}" onClick="{{n.toggle}}" style="{{n.style}}">{{n.label}}</button></sc-for></div></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{signupStep2}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 8px"><h1 style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em">Almost done</h1><p style="margin: 0; font-size: 14px; font-weight: 600; color: #767676; line-height: 1.5">Please review and agree to continue.</p></div>
+        <div style="display: flex; flex-direction: column; gap: 4px; background: #F6F6F3; border-radius: 20px; padding: 8px">
+          <sc-for list="{{termItems}}" as="tm" hint-placeholder-count="4"><button type="button" class="w-btn" aria-pressed="{{tm.pressed}}" onClick="{{tm.toggle}}" style="font: inherit; display: flex; align-items: center; gap: 12px; padding: 12px; border: 0; border-radius: 14px; background: {{tm.bg}}; cursor: pointer; text-align: left; font-size: 14px; font-weight: {{tm.fw}}; color: #111111"><span style="{{tm.box}}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="{{tm.tick}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>{{tm.label}}</button></sc-for>
+        </div>
+      </sc-if>
+      <div style="flex: 1"></div>
+      <sc-if value="{{authErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 13px; font-weight: 700; color: #D93A2B">{{authErr}}</p></sc-if>
+      <button type="button" onClick="{{signupNext}}" class="w-btn" style="font: inherit; width: 100%; min-height: 56px; border-radius: 999px; border: 0; background: #111111; color: #FFFFFF; font-size: 16px; font-weight: 800; cursor: pointer">{{signupNextLabel}}</button>
+    </main>
+  </sc-if>
+
+  <!-- ================= AUTH: VERIFY EMAIL ================= -->
+  <sc-if value="{{isVerify}}" hint-placeholder-val="{{ false }}">
+    <main class="w-screen" style="height: 844px; padding: 54px 20px 32px; box-sizing: border-box; background: #FFFFFF; display: flex; flex-direction: column; gap: 22px">
+      <header style="height: 56px; flex: none; display: flex; align-items: center; justify-content: space-between"><button type="button" class="w-btn" onClick="{{authBack}}" aria-label="Back" style="width: 40px; height: 40px; border-radius: 999px; border: 0; background: #F2F2F0; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></header>
+      <div style="display: flex; flex-direction: column; gap: 8px"><h1 style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em">Check your email</h1><p style="margin: 0; font-size: 14px; font-weight: 600; color: #767676; line-height: 1.5">We sent a 6-digit code to <b style="color: #111111">{{fEmail}}</b></p></div>
+      <input id="vf-code" type="text" inputmode="numeric" maxlength="6" value="{{fCode}}" onChange="{{onCode}}" placeholder="••••••" autocomplete="one-time-code" class="w-field" style="font: inherit; font-size: 32px; font-weight: 800; letter-spacing: 0.5em; text-align: center; padding: 18px; border: 0; border-radius: 20px; background: #F6F6F3; color: #111111; width: 100%; box-sizing: border-box">
+      <p style="margin: 0; font-size: 12px; color: #767676; text-align: center">Demo build · use code <b>{{demoCode}}</b></p>
+      <button type="button" onClick="{{resendCode}}" class="w-btn" style="font: inherit; align-self: center; background: transparent; border: 0; color: #111111; font-size: 14px; font-weight: 800; text-decoration: underline; cursor: pointer; padding: 8px">{{resendLabel}}</button>
+      <div style="flex: 1"></div>
+      <sc-if value="{{authErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 13px; font-weight: 700; color: #D93A2B">{{authErr}}</p></sc-if>
+      <button type="button" onClick="{{verifyNext}}" class="w-btn" style="font: inherit; width: 100%; min-height: 56px; border-radius: 999px; border: 0; background: #111111; color: #FFFFFF; font-size: 16px; font-weight: 800; cursor: pointer">Verify &amp; continue</button>
+    </main>
+  </sc-if>
+
+  <!-- ================= AUTH: LOG IN ================= -->
+  <sc-if value="{{isLogin}}" hint-placeholder-val="{{ false }}">
+    <main class="w-screen" style="height: 844px; padding: 54px 20px 32px; box-sizing: border-box; background: #FFFFFF; display: flex; flex-direction: column; gap: 22px">
+      <header style="height: 56px; flex: none; display: flex; align-items: center; justify-content: space-between"><button type="button" class="w-btn" onClick="{{authBack}}" aria-label="Back" style="width: 40px; height: 40px; border-radius: 999px; border: 0; background: #F2F2F0; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></header>
+      <div style="display: flex; flex-direction: column; gap: 8px"><h1 style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em">Welcome back</h1><p style="margin: 0; font-size: 14px; font-weight: 600; color: #767676; line-height: 1.5">Log in to see your bookings and buddies.</p></div>
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 800; color: #111111">Email</span><input id="li-email" type="email" value="{{fEmail}}" onChange="{{onEmail}}" placeholder="you@university.ac.kr" autocomplete="email" class="w-field" style="font: inherit; font-size: 16px; padding: 15px 16px; border: 0; border-radius: 16px; background: #F6F6F3; color: #111111; width: 100%; box-sizing: border-box"></label>
+        <label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 800; color: #111111">Password</span><input id="li-pw" type="password" value="{{fPw}}" onChange="{{onPw}}" placeholder="Your password" autocomplete="current-password" class="w-field" style="font: inherit; font-size: 16px; padding: 15px 16px; border: 0; border-radius: 16px; background: #F6F6F3; color: #111111; width: 100%; box-sizing: border-box"></label>
+        <button type="button" onClick="{{goForgot}}" class="w-btn" style="font: inherit; align-self: flex-end; background: transparent; border: 0; color: #767676; font-size: 13px; font-weight: 700; cursor: pointer; padding: 4px 0">Forgot password?</button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; color: #A3A3A3; font-size: 12px; font-weight: 700"><span style="flex: 1; height: 1px; background: #EBEBEB"></span>or<span style="flex: 1; height: 1px; background: #EBEBEB"></span></div>
+      <div style="display: flex; gap: 10px"><button type="button" onClick="{{socialGoogle}}" class="w-btn" style="font: inherit; width: 100%; min-height: 56px; border-radius: 999px; border: 0; background: #F2F2F0; color: #111111; font-size: 16px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px">Google</button><button type="button" onClick="{{socialApple}}" class="w-btn" style="font: inherit; width: 100%; min-height: 56px; border-radius: 999px; border: 0; background: #F2F2F0; color: #111111; font-size: 16px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px">Apple</button></div>
+      <div style="flex: 1"></div>
+      <sc-if value="{{authErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 13px; font-weight: 700; color: #D93A2B">{{authErr}}</p></sc-if>
+      <button type="button" onClick="{{loginSubmit}}" class="w-btn" style="font: inherit; width: 100%; min-height: 56px; border-radius: 999px; border: 0; background: #111111; color: #FFFFFF; font-size: 16px; font-weight: 800; cursor: pointer">Log in</button>
+      <button type="button" onClick="{{goSignup}}" class="w-btn" style="font: inherit; background: transparent; border: 0; color: #767676; font-size: 14px; font-weight: 700; cursor: pointer; padding: 4px">New to wells? <u style="color: #111111">Create account</u></button>
+    </main>
+  </sc-if>
+
+  <!-- ================= AUTH: FORGOT PASSWORD ================= -->
+  <sc-if value="{{isForgot}}" hint-placeholder-val="{{ false }}">
+    <main class="w-screen" style="height: 844px; padding: 54px 20px 32px; box-sizing: border-box; background: #FFFFFF; display: flex; flex-direction: column; gap: 22px">
+      <header style="height: 56px; flex: none; display: flex; align-items: center; justify-content: space-between"><button type="button" class="w-btn" onClick="{{authBack}}" aria-label="Back" style="width: 40px; height: 40px; border-radius: 999px; border: 0; background: #F2F2F0; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></header>
+      <div style="display: flex; flex-direction: column; gap: 8px"><h1 style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em">Reset password</h1><p style="margin: 0; font-size: 14px; font-weight: 600; color: #767676; line-height: 1.5">Enter your email and we’ll send you a reset link.</p></div>
+      <label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 800; color: #111111">Email</span><input id="fg-email" type="email" value="{{fEmail}}" onChange="{{onEmail}}" placeholder="you@university.ac.kr" autocomplete="email" class="w-field" style="font: inherit; font-size: 16px; padding: 15px 16px; border: 0; border-radius: 16px; background: #F6F6F3; color: #111111; width: 100%; box-sizing: border-box"></label>
+      <sc-if value="{{forgotSent}}" hint-placeholder-val="{{ false }}"><div style="background: #F1FFD0; border-radius: 16px; padding: 14px 16px; font-size: 14px; font-weight: 700; color: #3D4A23">✓ Reset link sent. Check your inbox.</div></sc-if>
+      <div style="flex: 1"></div>
+      <sc-if value="{{authErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 13px; font-weight: 700; color: #D93A2B">{{authErr}}</p></sc-if>
+      <button type="button" onClick="{{forgotSubmit}}" class="w-btn" style="font: inherit; width: 100%; min-height: 56px; border-radius: 999px; border: 0; background: #111111; color: #FFFFFF; font-size: 16px; font-weight: 800; cursor: pointer">{{forgotLabel}}</button>
+    </main>
+  </sc-if>
+
   <!-- ================= PREFS ================= -->
   <sc-if value="{{isPrefs}}" hint-placeholder-val="{{ false }}">
     <main class="w-screen" style="height: 844px; padding: 54px 20px 32px; box-sizing: border-box; background: #FFFFFF; display: flex; flex-direction: column; gap: 22px">
@@ -372,6 +468,7 @@ html,body{margin:0;min-height:100%;background:#EDEDEA}
         <span style="display: flex; flex-direction: column; gap: 3px; flex: 1"><span style="font-size: 12px; font-weight: 800; color: #3D4A23">For providers</span><span style="font-size: 15px; font-weight: 500; line-height: 1.45">Run a studio? List your program or co-develop a foreigner-friendly class</span></span>
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#3D4A23" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
       </a>
+      <div style="display: flex; flex-direction: column; gap: 4px; align-items: center"><span style="font-size: 12px; color: #A3A3A3; font-weight: 600">{{meEmail}}</span><button type="button" onClick="{{logout}}" class="w-btn" style="font: inherit; background: transparent; border: 0; color: #767676; font-size: 14px; font-weight: 800; text-decoration: underline; cursor: pointer; padding: 10px">Log out</button></div>
     </main>
   </sc-if>
 
@@ -454,7 +551,7 @@ html,body{margin:0;min-height:100%;background:#EDEDEA}
           <div role="dialog" aria-label="You're in" class="w-sheet" style="width: 100%; background: #F6F6F3; border-top: 1px solid #E6E6E6; border-radius: 30px 30px 0 0; padding: 26px 20px 30px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden">
             
             <span style="width: 56px; height: 56px; border-radius: 999px; background: #DCFF7A; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 24px rgba(220,255,122,0.55); position: relative"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2l2.2 2.2 4.8-5" stroke="#111111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
-            <h2 style="margin: 0; font-size: 28px; font-weight: 800; position: relative">You're in, Maya.</h2>
+            <h2 style="margin: 0; font-size: 28px; font-weight: 800; position: relative">You're in, {{meName}}.</h2>
             <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #767676; position: relative">{{sel.title}} · {{sheetWhen}}. {{sel.host}} will meet you at {{sel.meetPoint}}. You'll get an English reminder the day before.</p>
             
             <div style="display: flex; gap: 10px; position: relative">
@@ -711,10 +808,31 @@ function render(){const vals=comp.renderVals();const act=document.activeElement;
  const nt=ROOT.querySelector('[data-track]');if(nt&&oldT&&oldT!==nt.style.transform){const to=nt.style.transform;nt.style.transition='none';nt.style.transform=oldT;nt.getBoundingClientRect();nt.style.transition='transform .55s cubic-bezier(.22,1,.36,1)';nt.style.transform=to;}
  if(ROOT.classList.contains('no-anim'))[...ROOT.querySelectorAll('.w-scroll')].forEach((e,i)=>{if(scrolls[i])e.scrollTop=scrolls[i];});
  if(fid){const e=document.getElementById(fid);if(e){e.focus();try{e.setSelectionRange(sel,sel);}catch(_){}}}}
+
+/* ---- AUTH: mock client. Replace each method body with a fetch() to the backend (POST /auth/signup, /auth/login, /auth/verify, /auth/forgot). ---- */
+const AUTH = (() => {
+  const K = 'wells.users', S = 'wells.session';
+  const ls = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} } };
+  const hash = (t) => { let h = 5381; for (const c of String(t)) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return 'h' + (h >>> 0).toString(36); };
+  const users = () => ls.get(K, {}), key = (e) => String(e || '').toLowerCase();
+  return {
+    CODE: '123456',
+    find: (email) => users()[key(email)] || null,
+    session: () => { const e = ls.get(S, null); return e && users()[e] ? e : null; },
+    sendCode: () => true,
+    signup: (d) => { const all = users(); const u = { id: 'u_' + Date.now().toString(36), email: key(d.email), pwHash: d.pw ? hash(d.pw) : null, social: d.social, name: d.name, uni: d.uni, nat: d.nat, marketing: d.marketing, createdAt: new Date().toISOString(), prefs: null }; all[u.email] = u; ls.set(K, all); ls.set(S, u.email); return u; },
+    login: (email, pw, social) => { const u = users()[key(email)]; if (!u) return { ok: false, msg: 'No account with this email.' }; if (u.status === 'suspended') return { ok: false, msg: 'This account is suspended. Contact support.' }; if (!social && u.pwHash !== hash(pw)) return { ok: false, msg: 'Wrong password. Try again.' }; ls.set(S, u.email); return { ok: true, user: u }; },
+    logout: () => ls.set(S, null),
+    overrides: () => ls.get('wells.programOverrides', {}),
+    addBooking: (b) => { const all = ls.get('wells.bookings', []); const e = ls.get(S, null); const u = users()[e] || {}; all.unshift(Object.assign({ id: 'b_' + Date.now().toString(36), userEmail: e || 'guest', userName: u.name || 'Guest', status: 'confirmed', createdAt: new Date().toISOString() }, b)); ls.set('wells.bookings', all); },
+    saveUser: (patch) => { const e = ls.get(S, null), all = users(); if (!e || !all[e]) return; all[e] = Object.assign({}, all[e], patch); ls.set(K, all); },
+    restore: () => { const u = users()[ls.get(S, null)]; if (!u) return {}; return { user: u, prefs: u.prefs || undefined, profile: { name: u.name, area: (u.prefs && u.prefs.area && Object.keys(u.prefs.area)[0]) || 'Seongbuk', tags: (u.prefs && u.prefs.act) || { Yoga: true } } }; }
+  };
+})();
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    setTimeout(() => { if (this.state.screen === 'splash') this.setState({ screen: 'intro' }); }, 3900);
+    setTimeout(() => { if (this.state.screen === 'splash') this.setState({ screen: AUTH.session() ? 'home' : 'intro' }); }, 3900);
     this.state = {
       screen: 'splash', intro: 0, prev: 'home', selId: null, day: 0,
       type: 'All', must: { english: false, beginner: false, card: false, solo: false, women: false, budget: false, buddy: false }, area: 'All', purposes: {}, rsvp: {}, creator: false,
@@ -722,7 +840,68 @@ class Component extends DCLogic {
       slot: {}, applied: {}, saved: {}, sheet: false, circles: {},
       dq: '', showFilters: false, stack: [], commTab: 'buddies', circleId: null, going: {},
       posts: this.data().POSTS, likes: {}, draft: '', chats: this.data().CHATS, chatDraft: '',
-      buddyReq: {}, soloBuddy: {}, fb: { level: null, again: null, hidden: false }
+      buddyReq: {}, soloBuddy: {}, fb: { level: null, again: null, hidden: false },
+      ...(AUTH.session() ? AUTH.restore() : {}), auth: {}, authErr: ''
+    };
+  }
+
+  authVals(s) {
+    const A = s.auth || {}, set = (o) => this.setState({ auth: Object.assign({}, this.state.auth || {}, o), authErr: '' });
+    const err = (m) => this.setState({ authErr: m });
+    const to = (screen, extra) => this.setState(Object.assign({ screen, authErr: '' }, extra || {}));
+    const step = A.step || 0;
+    const pwOk = { len: (A.pw || '').length >= 8, mix: /[A-Za-z]/.test(A.pw || '') && /\d/.test(A.pw || '') };
+    const chip = (on) => 'font: inherit; font-size: 14px; font-weight: 700; padding: 10px 14px; border-radius: 999px; border: 0; cursor: pointer; scale: 1 !important; ' + (on ? 'background: #111111; color: #FFFFFF' : 'background: #F2F2F0; color: #111111');
+    const TERMS = [{ k: 'all', l: 'Agree to all', all: true }, { k: 'tos', l: '[Required] Terms of Service' }, { k: 'privacy', l: '[Required] Privacy Policy' }, { k: 'age', l: '[Required] I am 14 or older' }, { k: 'mkt', l: '[Optional] News & offers' }];
+    const tm = A.terms || {}, allOn = TERMS.slice(1).every((t) => tm[t.k]);
+    const social = (prov) => () => { const email = prov === 'google' ? 'student@gmail.com' : 'student@icloud.com'; const u = AUTH.find(email); if (u) { AUTH.login(email, null, true); this.setState(Object.assign({ screen: 'home', stack: [], authErr: '' }, AUTH.restore())); } else this.setState({ screen: 'signup', auth: { email, social: prov, step: 1 }, authErr: '' }); };
+    const back = { signup: () => (step > (A.social ? 1 : 0) ? set({ step: step - 1 }) : to('welcome')), verify: () => to('signup', { auth: Object.assign({}, A, { step: 2 }) }), login: () => to('welcome'), forgot: () => to('login'), welcome: () => to('intro') };
+    return {
+      isWelcome: s.screen === 'welcome', isSignup: s.screen === 'signup', isVerify: s.screen === 'verify', isLogin: s.screen === 'login', isForgot: s.screen === 'forgot',
+      welcomeImg: 'ob3', authErr: s.authErr || false, authBack: () => (back[s.screen] || (() => to('welcome')))(),
+      fEmail: A.email || '', fPw: A.pw || '', fPw2: A.pw2 || '', fName: A.name || '', fCode: A.code || '', demoCode: AUTH.CODE,
+      onEmail: (e) => set({ email: e.target.value.trim() }), onPw: (e) => set({ pw: e.target.value }), onPw2: (e) => set({ pw2: e.target.value }), onFName: (e) => set({ name: e.target.value }), onCode: (e) => set({ code: e.target.value.replace(/\D/g, '').slice(0, 6) }),
+      goSignup: () => to('signup', { auth: { step: 0 } }), goLogin: () => to('login', { auth: {} }), goForgot: () => to('forgot', { auth: { email: A.email } }),
+      socialGoogle: social('google'), socialApple: social('apple'),
+      signupStep0: step === 0, signupStep1: step === 1, signupStep2: step === 2,
+      signupDots: [0, 1, 2].map((i) => ({ style: 'height: 6px; border-radius: 999px; transition: width .3s; width: ' + (i === step ? 24 : 6) + 'px; background: ' + (i <= step ? '#111111' : '#E6E6E6') })),
+      pwRules: [{ t: '8+ characters', ok: pwOk.len }, { t: 'Letters & numbers', ok: pwOk.mix }].map((r) => ({ t: (r.ok ? '✓ ' : '') + r.t, style: 'font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; ' + (r.ok ? 'background: #F1FFD0; color: #3D4A23' : 'background: #F6F6F3; color: #767676') })),
+      uniItems: ['Kookmin', 'Yonsei', 'Korea Univ.', 'SNU', 'Hongik', 'Sogang', 'Other'].map((l) => ({ label: l, pressed: A.uni === l ? 'true' : 'false', style: chip(A.uni === l), toggle: () => set({ uni: l }) })),
+      natItems: ['China', 'Vietnam', 'Mongolia', 'Japan', 'USA', 'Uzbekistan', 'Other'].map((l) => ({ label: l, pressed: A.nat === l ? 'true' : 'false', style: chip(A.nat === l), toggle: () => set({ nat: l }) })),
+      termItems: TERMS.map((t) => { const on = t.all ? allOn : !!tm[t.k]; return { label: t.l, pressed: on ? 'true' : 'false', bg: t.all ? '#FFFFFF' : 'transparent', fw: t.all ? 800 : 600, tick: on ? '#111111' : '#C9C9C9',
+        box: 'width: 24px; height: 24px; flex: none; border-radius: 8px; display: flex; align-items: center; justify-content: center; ' + (on ? 'background: #DCFF7A' : 'background: #FFFFFF; box-shadow: inset 0 0 0 1.5px #DDDDDD'),
+        toggle: () => set({ terms: t.all ? TERMS.slice(1).reduce((o, x) => (o[x.k] = !allOn, o), {}) : Object.assign({}, tm, { [t.k]: !on }) }) }; }),
+      signupNextLabel: step === 2 ? 'Create account' : 'Next',
+      signupNext: () => {
+        const A = this.state.auth || {}, tm = A.terms || {}, step = A.step || 0, pwOk = { len: (A.pw || '').length >= 8, mix: /[A-Za-z]/.test(A.pw || '') && /\d/.test(A.pw || '') };
+        if (step === 0) {
+          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(A.email || '')) return err('Enter a valid email address.');
+          if (AUTH.find(A.email)) return err('This email is already registered. Try logging in.');
+          if (!pwOk.len || !pwOk.mix) return err('Password needs 8+ characters with letters and numbers.');
+          if (A.pw !== A.pw2) return err('Passwords don’t match.');
+          return set({ step: 1 });
+        }
+        if (step === 1) { if (!(A.name || '').trim()) return err('Enter your first name.'); if (!A.uni) return err('Pick your university.'); if (!A.nat) return err('Pick where you’re from.'); return set({ step: 2 }); }
+        if (!['tos', 'privacy', 'age'].every((k) => tm[k])) return err('Please agree to the required terms.');
+        AUTH.sendCode(A.email); to('verify', { auth: Object.assign({}, A, { code: '' }) });
+      },
+      resendLabel: A.resent ? 'Code sent again ✓' : 'Resend code', resendCode: () => { AUTH.sendCode(A.email); set({ resent: true }); },
+      verifyNext: () => {
+        const A = this.state.auth || {}, tm = A.terms || {};
+        if ((A.code || '') !== AUTH.CODE) return err('That code isn’t right. Try again.');
+        const u = AUTH.signup({ email: A.email, pw: A.pw, social: A.social || null, name: A.name.trim(), uni: A.uni, nat: A.nat, marketing: !!tm.mkt });
+        this.setState({ screen: 'prefs', prefStep: 0, authErr: '', auth: {}, user: u, profile: Object.assign({ area: 'Seongbuk', tags: { Yoga: true } }, s.profile || {}, { name: u.name }) });
+      },
+      loginSubmit: () => {
+        const A = this.state.auth || {};
+        if (!A.email || !A.pw) return err('Enter your email and password.');
+        const r = AUTH.login(A.email, A.pw); if (!r.ok) return err(r.msg);
+        this.setState(Object.assign({ screen: 'home', stack: [], authErr: '', auth: {} }, AUTH.restore()));
+      },
+      forgotSent: !!A.sent, forgotLabel: A.sent ? 'Back to log in' : 'Send reset link',
+      forgotSubmit: () => { const A = this.state.auth || {}; if (A.sent) return to('login', { auth: { email: A.email } }); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(A.email || '')) return err('Enter a valid email address.'); set({ sent: true }); },
+      meEmail: (s.user && s.user.email) || '',
+      logout: () => { AUTH.logout(); this.setState({ screen: 'welcome', user: null, profile: undefined, prefs: undefined, prefStep: 0, auth: {}, authErr: '', stack: [], buddyReq: {}, soloBuddy: {}, applied: {} }); }
     };
   }
   data() {
@@ -750,7 +929,7 @@ class Component extends DCLogic {
     window.MAPPCT = {"Banpo": [42.5, 68.9], "Bukhansan": [34.2, 6], "Hongdae": [8.8, 43.9], "Jamsil": [91.1, 67.2], "Seongsu": [70.4, 50.2], "Yeonnam": [9.7, 40.5], "Yeouido": [9.2, 60.3], "Ttukseom": [75.5, 57.2], "Seongbuk": [52.2, 26.0], "All": [39.7, 47.3]};
     const WEEK = [{ d: 'Sat', n: 21 }, { d: 'Sun', n: 22 }, { d: 'Mon', n: 23 }, { d: 'Tue', n: 24 }, { d: 'Wed', n: 25 }, { d: 'Thu', n: 26 }, { d: 'Fri', n: 27 }];
     const FULL = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-    const P = [
+    const P0 = [
       { id: 'p1', title: 'Sunset Beach Yoga', type: 'Yoga', area: 'Banpo', day: 0, slots: ['16:00', '17:30'], dur: '60 min', price: 25000, english: true, beginner: true, solo: true, host: 'Jiwoo', hostNote: 'certified instructor', soloShare: 'About half the group usually comes solo', bring: 'Mats provided — bring water and a light jacket', getThere: 'Gwangan Stn exit 3 · 8 min walk', meetPoint: 'the lifeguard tower by exit 3', foreignCard: true, verified: '18 Nov', x: 62, y: 66 },
       { id: 'p2', title: 'Morning Run & Coffee', type: 'Run', area: 'Seongsu', day: 1, slots: ['08:00'], dur: '5 km', price: 25000, english: true, beginner: true, solo: true, host: 'Daniel', hostNote: 'run club lead', soloShare: 'Most people join on their own', bring: 'Running shoes · coffee after is included', getThere: 'Seongsu Stn exit 5 · 4 min walk', meetPoint: 'the Seoul Forest info center', foreignCard: true, verified: '19 Nov', x: 82, y: 50 },
       { id: 'p3', title: 'Mindful Meditation Night', type: 'Meditate', area: 'Hongdae', day: 4, slots: ['19:30'], dur: '75 min', price: 25000, english: true, beginner: true, solo: false, host: 'Sora', hostNote: 'meditation teacher', soloShare: 'Includes pair exercises — easier with a friend', bring: 'Comfortable clothes · cushions provided', getThere: 'Hongdae Stn exit 7 · 5 min walk', meetPoint: 'the studio lobby, 3F', foreignCard: true, verified: '15 Nov', x: 40, y: 36 },
@@ -763,7 +942,11 @@ class Component extends DCLogic {
       { id: 'p10', title: 'Self-defense for Women', type: 'Defense', area: 'Seongsu', day: 5, slots: ['20:00'], dur: '75 min', price: 25000, english: true, beginner: true, solo: true, host: 'Coach Kim', hostNote: 'hapkido black belt', soloShare: 'Women-only class, many come solo', bring: 'Comfortable clothes', getThere: 'Seongsu Stn exit 3 · 6 min walk', meetPoint: 'the dojo entrance', foreignCard: null, verified: '19 Nov', x: 78, y: 46 },
       { id: 'p11', title: 'Morning HIIT in the Park', type: 'Fitness', area: 'Yeouido', day: 3, slots: ['07:30'], dur: '45 min', price: 25000, english: true, beginner: false, solo: true, host: 'Alex', hostNote: 'personal trainer', soloShare: 'Open group, everyone comes solo', bring: 'Mat and water', getThere: 'Yeouido Stn exit 4 · APEC park', meetPoint: 'the APEC House steps', foreignCard: true, verified: '18 Nov', x: 72, y: 34 },
       { id: 'p12', title: 'Recovery Sports Massage', type: 'Massage', area: 'Banpo', day: 2, slots: ['18:00', '19:30'], dur: '60 min', price: 25000, english: false, beginner: true, solo: true, host: 'Mr. Park', hostNote: 'licensed therapist', soloShare: 'One-to-one session', bring: 'Nothing needed', getThere: 'Gwangan Stn exit 5 · 5 min walk', meetPoint: 'the clinic front desk, 2F', foreignCard: true, verified: '17 Nov', x: 60, y: 60 }
-    ];
+    ].map((p) => Object.assign({}, p, AUTH.overrides()[p.id] || {}));
+    try { localStorage.setItem('wells.catalog', JSON.stringify(P0)); } catch (_) {}
+    const PC = Object.values(AUTH.overrides()).filter((o) => o && o.custom).map((o) => Object.assign({}, P0[0], { solo: true, hostNote: 'host', soloShare: '', bring: '', getThere: o.area || '', meetPoint: 'the entrance', verified: 'new', buddyDeal: false }, o));
+    const PALL = P0.concat(PC); const P = PALL.filter((p) => !(AUTH.overrides()[p.id] || {}).hidden);
+    P.find = (fn) => Array.prototype.find.call(P, fn) || Array.prototype.find.call(PALL, fn); /* hidden programs stay reachable by id (old bookings, buddies) */
     const META = {
       p1: ['Han River Banpo Yoga', '219 Gwanganhaebyeon-ro, Suyeong-gu', false, '10% off for pairs'],
       p2: ['Seongsu Run Club', 'Seoul Forest Info Center', false, null],
@@ -779,7 +962,7 @@ class Component extends DCLogic {
       p12: ['Gwangan Recovery Clinic', 'Gwangnam-ro 120, Suyeong-gu, 2F', false, null]
     };
     const IMG = { p1: 'sunset', p2: 'morningrun', p3: 'temple', p4: 'pilates', p7: 'vinyasa', p8: 'beachrun', p9: 'pilates', p10: 'selfdef', p5: 'hike', p6: 'jjim', p11: 'hiit', p12: 'massage' };
-    P.forEach((x) => { x.img = IMG[x.id] || null; const m = META[x.id]; x.provider = m[0]; x.address = m[1]; x.womenOnly = m[2]; x.buddyDeal = m[3]; });
+    PALL.forEach((x) => { const twin = PALL.find((y) => IMG[y.id] && y.type === x.type); x.img = IMG[x.id] || (twin && IMG[twin.id]) || IMG.p1 || null; const m = META[x.id] || [x.host || 'Partner studio', x.area || '', false, !!x.buddyDeal]; x.provider = m[0]; x.address = m[1]; x.womenOnly = m[2]; const ov = AUTH.overrides()[x.id] || {}; x.buddyDeal = 'buddyDeal' in ov ? !!ov.buddyDeal : m[3]; });
     const PEOPLE = {
       me: { n: 'Maya', from: 'Seoul', c: '#3D4A23' },
       aisha: { n: 'Aisha', from: 'Indonesia', c: '#FCE8D8' }, lucas: { n: 'Lucas', from: 'Brazil', c: '#DDEBF7' },
@@ -1137,20 +1320,21 @@ class Component extends DCLogic {
             toggle: () => { if (cur.max && !on && Object.keys(sel).filter((x) => sel[x]).length >= cur.max) return; this.setState({ prefs: Object.assign({}, P, { [cur.k]: cur.multi ? Object.assign({}, sel, { [l]: !on }) : { [l]: true } }) }); },
             style: 'font: inherit; font-size: 15px; font-weight: 700; padding: 12px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; scale: 1 !important; filter: none !important; transition: background-color .35s ease .06s, color .35s ease .06s; border: 0; ' + (on ? 'background: #111111; color: #FFFFFF' : 'background: #F2F2F0; color: #111111') }; }),
           prefNextLabel: st === STEPS.length - 1 ? 'Show my matches' : 'Next',
-          prefNext: () => (st === STEPS.length - 1 ? this.setState({ screen: 'home', stack: [] }) : this.setState({ prefStep: st + 1 })),
-          prefBack: () => (st === 0 ? this.setState({ screen: 'intro' }) : this.setState({ prefStep: st - 1 }))
+          prefNext: () => (st === STEPS.length - 1 ? (AUTH.saveUser({ prefs: s.prefs }), this.setState(Object.assign({ screen: 'home', stack: [] }, AUTH.session() ? { profile: AUTH.restore().profile } : {}))) : this.setState({ prefStep: st + 1 })),
+          prefBack: () => (st === 0 ? this.setState({ screen: 'verify' }) : this.setState({ prefStep: st - 1 }))
         };
       })(),
-      isSplash: s.screen === 'splash', skipSplash: () => this.setState({ screen: 'intro' }), isPrefs: s.screen === 'prefs',
+      ...this.authVals(s),
+      isSplash: s.screen === 'splash', skipSplash: () => this.setState({ screen: AUTH.session() ? 'home' : 'intro' }), isPrefs: s.screen === 'prefs',
       finishPrefs: () => this.setState({ screen: 'home', stack: [] }),
       isIntro: s.screen === 'intro', isHome: s.screen === 'home', isDiscover: s.screen === 'discover', isMatch: s.screen === 'match',
       isCircle: s.screen === 'circle', ...(() => { const ck = s.chatWith; if (!ck) return { isChat: false }; const pp = D.PEOPLE[ck]; const pr = D.P.find((x) => x.id === s.chatProg) || D.P[0]; const seed = [{ me: false, t: 'Hi! I’m ' + pp.n + ' 👋 I’m going to ' + pr.title + ' too.' }, { me: false, t: 'Want to meet 10 minutes early at the entrance?' }]; const msgs = (s.chats && s.chats[ck]) || seed; return { isChat: true, chatName: pp.n, chatFrom: pp.from, chatInitial: pp.n.charAt(0), chatAvStyle: 'width: 40px; height: 40px; flex: none; border-radius: 999px; background: ' + pp.c + '; ' + (ck !== 'me' ? 'background: var(--av-' + ck + ') center/cover; color: transparent; ' : '') + 'font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center', chatProgLine: pr.title + ' · ' + D.WEEK[pr.day].d + ' ' + pr.slots[0], chatMsgs: msgs.map((m) => ({ t: m.t, row: 'display: flex; justify-content: ' + (m.me ? 'flex-end' : 'flex-start'), bubble: 'max-width: 78%; padding: 11px 14px; border-radius: 18px; font-size: 15px; line-height: 1.45; ' + (m.me ? 'background: #DCFF7A; color: #111111; border-bottom-right-radius: 6px' : 'background: #F2F2F0; color: #111111; border-bottom-left-radius: 6px') })), chatDraft: s.chatDraft || '', onChatDraft: (e) => this.setState({ chatDraft: e.target.value }), closeChat: () => this.setState({ chatWith: null }), sendChat: () => { const t = (s.chatDraft || '').trim(); if (!t) return; const next = msgs.concat([{ me: true, t }]); this.setState({ chatDraft: '', chats: Object.assign({}, s.chats, { [ck]: next }) }); setTimeout(() => { const cur = (this.state.chats || {})[ck] || next; this.setState({ chats: Object.assign({}, this.state.chats, { [ck]: cur.concat([{ me: false, t: 'Sounds good! See you there 🙌' }]) }) }); }, 1200); } }; })(), ...(() => { const PF = s.profile || { name: 'Maya', area: 'Seongbuk', tags: { Yoga: true, Running: true, 'Meeting people': true } }; const setP = (o) => this.setState({ profile: Object.assign({}, PF, o) }); const cs = (on) => 'font: inherit; font-size: 13px; font-weight: 700; padding: 9px 14px; border-radius: 999px; border: 0; cursor: pointer; scale: 1 !important; transition: background-color .3s ease; ' + (on ? 'background: #111111; color: #FFFFFF' : 'background: #F2F2F0; color: #111111'); return { meName: PF.name || 'Maya', meArea: PF.area, meTags: Object.keys(PF.tags).filter((k) => PF.tags[k]), editingProfile: !!s.editingProfile, openEdit: () => this.setState({ editingProfile: true }), closeEdit: () => this.setState({ editingProfile: false }), onName: (e) => setP({ name: e.target.value }), areaEdit: ['Hongdae', 'Sinchon', 'Jongno', 'Seongbuk', 'Itaewon', 'Seongsu', 'Gangnam', 'Jamsil'].map((l) => ({ label: l, pressed: PF.area === l ? 'true' : 'false', pick: () => setP({ area: l }), style: cs(PF.area === l) })), tagEdit: ['Yoga', 'Pilates', 'Meditation', 'Running', 'Hiking', 'Massage & Spa', 'Meeting people', 'De-stress', 'Get fit'].map((l) => ({ label: l, pressed: PF.tags[l] ? 'true' : 'false', pick: () => setP({ tags: Object.assign({}, PF.tags, { [l]: !PF.tags[l] }) }), style: cs(!!PF.tags[l]) })) }; })(), isProviders: s.screen === 'providers', goProviders: (e) => { if (e && e.preventDefault) e.preventDefault(); this.slide = '60px'; setTimeout(() => this.setState({ screen: 'providers' }), 140); }, providerApply: () => this.setState({ provApplied: true }), providerLabel: s.provApplied ? '✓ We’ll contact you' : 'Apply as a provider', isDetail: s.screen === 'detail', isCommunity: s.screen === 'community', isCircleDetail: s.screen === 'circleDetail',
-      showTabs: ['tour', 'prefs', 'splash', 'detail', 'intro', 'circleDetail', 'providers'].indexOf(s.screen) === -1 && !s.editingProfile && !s.composeOpen && !s.showFilters && !s.areaSheet && !s.checkout && !s.chatWith,
+      showTabs: ['tour', 'prefs', 'splash', 'welcome', 'signup', 'verify', 'login', 'forgot', 'detail', 'intro', 'circleDetail', 'providers'].indexOf(s.screen) === -1 && !s.editingProfile && !s.composeOpen && !s.showFilters && !s.areaSheet && !s.checkout && !s.chatWith,
       introTitle: INTRO[ii].t, introDots, introLast,
       introSlides: INTRO.map((x) => ({ cls: 'ph-' + x.img })), introTrack: 'position: absolute; top: 0; left: 0; height: 844px; width: ' + (390 * INTRO.length) + 'px; display: flex; transform: translateX(' + (-390 * ii) + 'px); transition: transform .55s cubic-bezier(.22,1,.36,1)',
       introNextLabel: introLast ? 'Get started' : 'Next slide',
-      nextIntro: () => (introLast ? this.setState({ screen: 'prefs', prefStep: 0 }) : this.setState({ intro: ii + 1 })),
-      skipIntro: () => this.setState({ screen: 'home' }),
+      nextIntro: () => (introLast ? this.setState({ screen: 'welcome', authErr: '' }) : this.setState({ intro: ii + 1 })),
+      skipIntro: () => this.setState({ screen: 'welcome' }),
       goMatch: () => { this.slide = '60px'; setTimeout(() => this.setState({ screen: 'match' }), 140); }, matchBack: () => { this.slide = '-60px'; setTimeout(() => this.setState({ screen: 'discover', ran: false }), 140); }, goDiscover: () => setTimeout(() => this.setState({ screen: 'discover', type: 'All' }), 220), goCircle: go('circle'),
       goBack: () => { const st = s.stack.slice(); let to = st.pop() || 'home'; if (to === 'intro') to = 'home'; this.setState({ screen: to, stack: st, sheet: false }); },
       goCommunity: () => setTimeout(() => this.setState({ screen: 'community', commTab: 'buddies', stack: [] }), 220),
@@ -1255,9 +1439,9 @@ class Component extends DCLogic {
       apply: () => { if (isApplied) return; this.setState({ checkout: true }); },
       isCheckout: !!s.checkout, closeCheckout: () => this.setState({ checkout: false }),
       coWhen: D.WEEK[sel.day].d + ' ' + D.WEEK[sel.day].n + ' Nov · ' + chosenSlot, coBuddyLabel: buddyOn ? 'Buddy requested' : 'Going solo', coBuddySub: buddyOn ? 'We’ll pair you before the class' : 'Add a buddy for company' + (sel.buddyDeal ? ' and 10% off' : ''), coBuddyBtn: buddyOn ? 'Remove' : 'Add', coToggleBuddy: () => this.setState({ soloBuddy: Object.assign({}, s.soloBuddy, { [sel.id]: !buddyOn }) }),
-      ...(() => { const first = Object.keys(s.applied).length === 0; const base = first ? 15000 : 25000; const disc = buddyOn && sel.buddyDeal ? Math.round(base * 0.1) : 0; return { coPrice: '₩25,000', coIsFirst: first, coFirstDisc: '−₩10,000', coHasDisc: disc > 0, coDisc: '−₩' + disc.toLocaleString('en-US'), coTotal: '₩' + (base - disc).toLocaleString('en-US') }; })(),
+      ...(() => { const first = Object.keys(s.applied).length === 0; const base = first ? Math.min(15000, sel.price) : sel.price; const disc = buddyOn && sel.buddyDeal ? Math.round(base * 0.1) : 0; return { coPrice: '₩' + sel.price.toLocaleString('en-US'), coIsFirst: first && sel.price > 15000, coFirstDisc: '−₩' + Math.max(0, sel.price - 15000).toLocaleString('en-US'), coHasDisc: disc > 0, coDisc: '−₩' + disc.toLocaleString('en-US'), coTotal: '₩' + (base - disc).toLocaleString('en-US') }; })(),
       payMethods: [['card', 'Foreign card'], ['apple', 'Apple Pay'], ['kakao', 'KakaoPay']].map(([k, l]) => { const on = (s.payM || 'card') === k; return { label: l, pressed: on ? 'true' : 'false', pick: () => this.setState({ payM: k }), style: 'font: inherit; flex: 1; font-size: 13px; font-weight: 800; padding: 14px 6px; border-radius: 16px; border: 0; cursor: pointer; scale: 1 !important; transition: background-color .3s ease; ' + (on ? 'background: #111111; color: #FFFFFF' : 'background: #FFFFFF; color: #111111') }; }),
-      payNow: () => this.setState({ checkout: false, applied: Object.assign({}, s.applied, { [sel.id]: chosenSlot }), sheet: true }),
+      payNow: () => { const first = Object.keys(s.applied).length === 0; const base = first ? Math.min(15000, sel.price) : sel.price; const disc = buddyOn && sel.buddyDeal ? Math.round(base * 0.1) : 0; AUTH.addBooking({ programId: sel.id, programTitle: sel.title, area: sel.area, slot: D.WEEK[sel.day].d + ' ' + D.WEEK[sel.day].n + ' Nov · ' + chosenSlot, amount: base - disc, firstTrial: first, buddy: !!buddyOn, method: s.payM || 'card' }); this.setState({ checkout: false, applied: Object.assign({}, s.applied, { [sel.id]: chosenSlot }), sheet: true }); },
       showSheet: s.sheet, sheetWhen: D.WEEK[sel.day].d + ' ' + D.WEEK[sel.day].n + ' Nov, ' + (s.applied[sel.id] || chosenSlot),
       closeSheet: () => this.setState({ sheet: false }),
       ...(() => { const bk = goingKeys[0] || 'lucas'; const pp = D.PEOPLE[bk]; return { hasBuddyMatch: buddyOn, bmName: pp.n + ' · ' + pp.from, bmInitial: pp.n.charAt(0), bmAvStyle: 'width: 40px; height: 40px; flex: none; border-radius: 999px; background: ' + pp.c + '; background: var(--av-' + bk + ') center/cover; color: transparent; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center', openBuddyChat: () => this.setState({ sheet: false, chatWith: bk, chatProg: sel.id }) }; })(),

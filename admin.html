@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>WELLS — Admin</title>
+<link rel="stylesheet" href="fonts/pretendardvariable-dynamic-subset.css">
+<style>
+  :root { --ink:#111111; --muted:#767676; --line:#ECECE8; --soft:#F6F6F3; --lime:#DCFF7A; --olive:#3D4A23; --sage:#DFE7D2; --red:#D93A2B; --bg:#FAFAF7; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .hide { display: none !important; }
+
+  /* login */
+  #login { min-height: 100vh; display: grid; place-items: center; background: #0F140F; }
+  .login-card { width: 380px; background: #fff; border-radius: 28px; padding: 36px 32px; display: flex; flex-direction: column; gap: 16px; }
+  .login-card h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+  .brand { font-weight: 900; font-size: 22px; letter-spacing: -.03em; display: flex; align-items: center; gap: 8px; }
+  .brand i { font-style: normal; font-size: 11px; font-weight: 800; background: var(--lime); padding: 3px 8px; border-radius: 999px; letter-spacing: 0; }
+
+  /* shell */
+  #shell { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+  aside { background: #0F140F; color: #E9EDE2; padding: 24px 14px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; }
+  aside .brand { color: #fff; padding: 0 10px 22px; }
+  .nav { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 14px; border: 0; background: transparent; color: #B8C0B2; font-weight: 700; text-align: left; }
+  .nav:hover { background: rgba(255,255,255,.06); color: #fff; }
+  .nav[aria-current="page"] { background: var(--lime); color: var(--ink); }
+  .nav .ct { margin-left: auto; font-size: 11px; background: rgba(255,255,255,.12); padding: 2px 7px; border-radius: 999px; }
+  .nav[aria-current="page"] .ct { background: rgba(0,0,0,.12); }
+  aside .foot { margin-top: auto; padding: 12px; font-size: 12px; color: #8A9384; display: flex; flex-direction: column; gap: 8px; }
+  aside .foot a { color: #DCE3D4; }
+  main { padding: 28px 36px 60px; min-width: 0; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+  .top h2 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
+  .top p { margin: 4px 0 0; color: var(--muted); font-weight: 600; }
+
+  /* ui */
+  .btn { border: 0; border-radius: 999px; padding: 10px 16px; font-weight: 800; background: var(--ink); color: #fff; min-height: 40px; }
+  .btn.sec { background: #EEEEEA; color: var(--ink); }
+  .btn.lime { background: var(--lime); color: var(--ink); }
+  .btn.danger { background: #FCE9E7; color: var(--red); }
+  .btn.sm { padding: 6px 12px; min-height: 32px; font-size: 12px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field span { font-size: 12px; font-weight: 800; }
+  .in { border: 0; background: var(--soft); border-radius: 12px; padding: 11px 13px; width: 100%; }
+  .in:focus, .btn:focus-visible, .nav:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 20px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px; margin-top: 14px; }
+  .kpi .k { font-size: 12px; font-weight: 800; color: var(--muted); }
+  .kpi .v { font-size: 30px; font-weight: 800; letter-spacing: -.02em; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .kpi .d { font-size: 12px; font-weight: 700; color: var(--olive); margin-top: 2px; }
+  .card h3 { margin: 0 0 14px; font-size: 15px; font-weight: 800; }
+  .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .toolbar .in { max-width: 280px; }
+  .seg { display: inline-flex; background: #EEEEEA; border-radius: 999px; padding: 3px; }
+  .seg button { border: 0; background: transparent; padding: 7px 13px; border-radius: 999px; font-weight: 800; font-size: 12px; color: var(--muted); }
+  .seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tr:last-child td { border-bottom: 0; }
+  td.num { font-variant-numeric: tabular-nums; text-align: right; }
+  th.num { text-align: right; }
+  .who { display: flex; align-items: center; gap: 10px; }
+  .av { width: 32px; height: 32px; border-radius: 999px; background: var(--sage); color: var(--olive); display: grid; place-items: center; font-weight: 800; font-size: 13px; flex: none; }
+  .sub { font-size: 12px; color: var(--muted); }
+  .pill { display: inline-block; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: var(--soft); white-space: nowrap; }
+  .pill.ok { background: #F1FFD0; color: var(--olive); }
+  .pill.bad { background: #FCE9E7; color: var(--red); }
+  .pill.warn { background: #FFF3D6; color: #8A5A00; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; font-weight: 600; }
+  .actions { display: flex; gap: 6px; justify-content: flex-end; }
+  .bars { display: flex; align-items: flex-end; gap: 10px; height: 180px; padding-top: 10px; }
+  .bar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+  .bar b { width: 100%; max-width: 38px; background: var(--ink); border-radius: 8px 8px 3px 3px; min-height: 3px; }
+  .bar:last-child b { background: var(--lime); }
+  .bar span { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .bar em { font-style: normal; font-size: 11px; font-weight: 800; }
+  .rank { display: flex; flex-direction: column; gap: 10px; }
+  .rank div { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; }
+  .meter { height: 6px; background: var(--soft); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+  .meter i { display: block; height: 100%; background: var(--olive); border-radius: 999px; }
+
+  /* drawer */
+  #drawer { position: fixed; inset: 0; background: rgba(15,20,15,.4); display: flex; justify-content: flex-end; z-index: 10; }
+  #drawer .panel { width: 440px; max-width: 100%; background: #fff; height: 100%; padding: 26px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+  #drawer h3 { margin: 0 0 4px; font-size: 20px; font-weight: 800; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .chk { display: flex; gap: 8px; align-items: center; font-weight: 700; }
+  .dl { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; font-size: 13px; }
+  .dl dt { color: var(--muted); font-weight: 700; }
+  .dl dd { margin: 0; font-weight: 700; }
+  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 999px; font-weight: 700; z-index: 20; }
+  .err { color: var(--red); font-weight: 700; font-size: 13px; margin: 0; }
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section id="login">
+  <form class="login-card" id="loginForm" novalidate>
+    <div class="brand">wells <i>ADMIN</i></div>
+    <h1>관리자 로그인</h1>
+    <label class="field"><span>이메일</span><input class="in" id="aEmail" type="email" autocomplete="username" placeholder="admin@wells.kr"></label>
+    <label class="field"><span>비밀번호</span><input class="in" id="aPw" type="password" autocomplete="current-password"></label>
+    <p class="err hide" id="loginErr" role="alert"></p>
+    <button class="btn" type="submit" style="min-height:50px">로그인</button>
+    <p class="sub" style="margin:0">데모 계정: admin@wells.kr / wells-admin</p>
+  </form>
+</section>
+
+<!-- ============ SHELL ============ -->
+<div id="shell" class="hide">
+  <aside>
+    <div class="brand">wells <i>ADMIN</i></div>
+    <button class="nav" data-tab="dash">대시보드</button>
+    <button class="nav" data-tab="users">회원 <span class="ct" id="ctUsers"></span></button>
+    <button class="nav" data-tab="bookings">예약·결제 <span class="ct" id="ctBookings"></span></button>
+    <button class="nav" data-tab="programs">프로그램 <span class="ct" id="ctPrograms"></span></button>
+    <div class="foot">
+      <a href="app.html" target="_blank">앱 열기 ↗</a>
+      <span>데이터: 이 브라우저 localStorage (데모)</span>
+      <button class="btn sec sm" id="logoutBtn" style="align-self:flex-start">로그아웃</button>
+    </div>
+  </aside>
+  <main id="view"></main>
+</div>
+
+<div id="drawer" class="hide" role="dialog" aria-modal="true"><div class="panel" id="drawerPanel"></div></div>
+<div id="toast" class="hide" role="status"></div>
+
+<script>
+/* ---------------------------------------------------------------
+   DATA LAYER — reads/writes the same localStorage keys as app.html.
+   Replace each function with a backend call (GET/PATCH /admin/...).
+---------------------------------------------------------------- */
+const K = { users: 'wells.users', bookings: 'wells.bookings', catalog: 'wells.catalog', ovr: 'wells.programOverrides', admin: 'wells.adminSession' };
+const ls = {
+  get: (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (_) { return d; } },
+  set: (k, v) => localStorage.setItem(k, JSON.stringify(v))
+};
+const DB = {
+  users: () => Object.values(ls.get(K.users, {})).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')),
+  updateUser: (email, patch) => { const all = ls.get(K.users, {}); if (all[email]) { all[email] = Object.assign({}, all[email], patch); ls.set(K.users, all); } },
+  deleteUser: (email) => { const all = ls.get(K.users, {}); delete all[email]; ls.set(K.users, all); },
+  bookings: () => ls.get(K.bookings, []),
+  updateBooking: (id, patch) => ls.set(K.bookings, DB.bookings().map((b) => b.id === id ? Object.assign({}, b, patch) : b)),
+  catalog: () => ls.get(K.catalog, []),
+  overrides: () => ls.get(K.ovr, {}),
+  programs: () => { const o = DB.overrides(); const base = DB.catalog().map((p) => Object.assign({}, p, o[p.id] || {})); const extra = Object.keys(o).filter((id) => o[id].custom && !base.some((p) => p.id === id)).map((id) => o[id]); return base.concat(extra); },
+  saveProgram: (id, patch) => { const o = DB.overrides(); o[id] = Object.assign({}, o[id] || {}, patch); ls.set(K.ovr, o); }
+};
+const ADMIN = { email: 'admin@wells.kr', pw: 'wells-admin' };
+
+/* ---------------- helpers ---------------- */
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const won = (n) => '₩' + Number(n || 0).toLocaleString('ko-KR');
+const date = (iso) => iso ? new Date(iso).toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.remove('hide'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.add('hide'), 1800); };
+const STATUS = { confirmed: ['확정', 'ok'], attended: ['참석', 'ok'], cancelled: ['취소', 'warn'], refunded: ['환불', 'bad'] };
+const UST = { active: ['활성', 'ok'], suspended: ['정지', 'bad'] };
+const METHOD = { card: '해외카드', apple: 'Apple Pay', kakao: 'KakaoPay' };
+const state = { tab: 'dash', q: '', filter: 'all' };
+
+/* ---------------- auth ---------------- */
+function showApp(on) { $('#login').classList.toggle('hide', on); $('#shell').classList.toggle('hide', !on); if (on) render(); }
+$('#loginForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const ok = $('#aEmail').value.trim().toLowerCase() === ADMIN.email && $('#aPw').value === ADMIN.pw;
+  const err = $('#loginErr');
+  if (!ok) { err.textContent = '이메일 또는 비밀번호가 올바르지 않습니다.'; err.classList.remove('hide'); return; }
+  err.classList.add('hide'); sessionStorage.setItem(K.admin, '1'); showApp(true);
+});
+$('#logoutBtn').addEventListener('click', () => { sessionStorage.removeItem(K.admin); showApp(false); });
+document.querySelectorAll('.nav').forEach((b) => b.addEventListener('click', () => { state.tab = b.dataset.tab; state.q = ''; state.filter = 'all'; render(); }));
+window.addEventListener('storage', () => { if (!$('#shell').classList.contains('hide')) render(); });
+
+/* ---------------- views ---------------- */
+function render() {
+  document.querySelectorAll('.nav').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === state.tab ? 'page' : 'false'));
+  $('#ctUsers').textContent = DB.users().length;
+  $('#ctBookings').textContent = DB.bookings().length;
+  $('#ctPrograms').textContent = DB.programs().length;
+  $('#view').innerHTML = ({ dash, users, bookings, programs })[state.tab]();
+  bind();
+}
+const header = (t, s, right) => `<div class="top"><div><h2>${t}</h2><p>${s}</p></div><div>${right || ''}</div></div>`;
+const toolbar = (ph, segs) => `<div class="toolbar"><input class="in" id="q" type="search" placeholder="${ph}" value="${esc(state.q)}">${segs ? `<div class="seg">${segs.map(([k, l]) => `<button data-filter="${k}" aria-pressed="${state.filter === k}">${l}</button>`).join('')}</div>` : ''}</div>`;
+const match = (...f) => !state.q || f.join(' ').toLowerCase().includes(state.q.toLowerCase());
+
+function dash() {
+  const U = DB.users(), B = DB.bookings(), live = B.filter((b) => b.status !== 'cancelled' && b.status !== 'refunded');
+  const rev = live.reduce((a, b) => a + (b.amount || 0), 0);
+  const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 6 + i); return d; });
+  const perDay = days.map((d) => { const n = new Date(d); n.setDate(n.getDate() + 1); return { l: (d.getMonth() + 1) + '/' + d.getDate(), u: U.filter((u) => new Date(u.createdAt) >= d && new Date(u.createdAt) < n).length, b: B.filter((b) => new Date(b.createdAt) >= d && new Date(b.createdAt) < n).length }; });
+  const maxB = Math.max(1, ...perDay.map((x) => x.u + x.b));
+  const byProg = {}; live.forEach((b) => { byProg[b.programTitle] = (byProg[b.programTitle] || 0) + 1; });
+  const top = Object.entries(byProg).sort((a, b) => b[1] - a[1]).slice(0, 5); const topMax = top.length ? top[0][1] : 1;
+  const byNat = {}; U.forEach((u) => { byNat[u.nat || '미입력'] = (byNat[u.nat || '미입력'] || 0) + 1; });
+  const kpi = (k, v, d) => `<div class="card kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+  return header('대시보드', '오늘 기준 서비스 현황') +
+    `<div class="grid4">
+      ${kpi('전체 회원', U.length, '오늘 +' + perDay[6].u)}
+      ${kpi('예약 (유효)', live.length, '전체 ' + B.length + '건')}
+      ${kpi('매출', won(rev), '건당 평균 ' + won(live.length ? Math.round(rev / live.length) : 0))}
+      ${kpi('버디 매칭률', (live.length ? Math.round(live.filter((b) => b.buddy).length / live.length * 100) : 0) + '%', '첫 체험 ' + live.filter((b) => b.firstTrial).length + '건')}
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>최근 7일 가입 + 예약</h3><div class="bars">${perDay.map((x) => `<div class="bar"><em>${x.u + x.b || ''}</em><b style="height:${(x.u + x.b) / maxB * 100}%"></b><span>${x.l}</span></div>`).join('')}</div></div>
+      <div class="card"><h3>인기 프로그램</h3><div class="rank">${top.length ? top.map(([t, n]) => `<div style="flex-direction:column;gap:0"><div><span>${esc(t)}</span><span>${n}건</span></div><div class="meter"><i style="width:${n / topMax * 100}%"></i></div></div>`).join('') : '<p class="empty">아직 예약이 없습니다</p>'}</div></div>
+    </div>
+    <div class="grid2" style="grid-template-columns:1fr 1fr">
+      <div class="card"><h3>국적별 회원</h3><div class="rank">${Object.keys(byNat).length ? Object.entries(byNat).sort((a, b) => b[1] - a[1]).map(([n, c]) => `<div><span>${esc(n)}</span><span>${c}명</span></div>`).join('') : '<p class="empty">회원 없음</p>'}</div></div>
+      <div class="card"><h3>최근 예약</h3>${B.length ? `<div class="rank">${B.slice(0, 5).map((b) => `<div><span>${esc(b.userName)} · ${esc(b.programTitle)}</span><span class="pill ${STATUS[b.status][1]}">${STATUS[b.status][0]}</span></div>`).join('')}</div>` : '<p class="empty">아직 예약이 없습니다</p>'}</div>
+    </div>`;
+}
+
+function users() {
+  const B = DB.bookings();
+  const rows = DB.users().filter((u) => (state.filter === 'all' || (u.status || 'active') === state.filter) && match(u.name, u.email, u.uni, u.nat));
+  return header('회원', '가입한 학생 계정 관리') + toolbar('이름, 이메일, 학교 검색', [['all', '전체'], ['active', '활성'], ['suspended', '정지']]) +
+    `<div class="card" style="padding:6px 8px">${rows.length ? `<table><thead><tr><th>회원</th><th>학교</th><th>국적</th><th>가입 방식</th><th class="num">예약</th><th>가입일</th><th>상태</th><th></th></tr></thead><tbody>
+    ${rows.map((u) => { const st = UST[u.status || 'active']; return `<tr>
+      <td><div class="who"><span class="av">${esc((u.name || '?')[0])}</span><div><b>${esc(u.name)}</b><div class="sub">${esc(u.email)}</div></div></div></td>
+      <td>${esc(u.uni || '—')}</td><td>${esc(u.nat || '—')}</td><td>${u.social ? esc(u.social[0].toUpperCase() + u.social.slice(1)) : '이메일'}</td>
+      <td class="num">${B.filter((b) => b.userEmail === u.email).length}</td><td>${date(u.createdAt)}</td>
+      <td><span class="pill ${st[1]}">${st[0]}</span></td>
+      <td><div class="actions"><button class="btn sec sm" data-user="${esc(u.email)}">상세</button></div></td></tr>`; }).join('')}
+    </tbody></table>` : '<p class="empty">조건에 맞는 회원이 없습니다. 앱에서 회원가입하면 여기에 표시됩니다.</p>'}</div>`;
+}
+
+function bookings() {
+  const rows = DB.bookings().filter((b) => (state.filter === 'all' || b.status === state.filter) && match(b.userName, b.userEmail, b.programTitle, b.id));
+  const sum = rows.filter((b) => b.status !== 'cancelled' && b.status !== 'refunded').reduce((a, b) => a + b.amount, 0);
+  return header('예약·결제', '필터된 유효 매출 ' + won(sum)) + toolbar('회원, 프로그램, 예약번호 검색', [['all', '전체'], ['confirmed', '확정'], ['attended', '참석'], ['cancelled', '취소'], ['refunded', '환불']]) +
+    `<div class="card" style="padding:6px 8px">${rows.length ? `<table><thead><tr><th>예약번호</th><th>회원</th><th>프로그램</th><th>일시</th><th>결제</th><th class="num">금액</th><th>상태</th><th></th></tr></thead><tbody>
+    ${rows.map((b) => { const st = STATUS[b.status]; return `<tr>
+      <td class="sub">${esc(b.id)}</td>
+      <td><b>${esc(b.userName)}</b><div class="sub">${esc(b.userEmail)}</div></td>
+      <td><b>${esc(b.programTitle)}</b><div class="sub">${esc(b.area || '')}${b.buddy ? ' · 버디' : ''}${b.firstTrial ? ' · 첫 체험' : ''}</div></td>
+      <td>${esc(b.slot)}</td><td>${METHOD[b.method] || esc(b.method)}</td><td class="num"><b>${won(b.amount)}</b></td>
+      <td><span class="pill ${st[1]}">${st[0]}</span></td>
+      <td><div class="actions">${b.status === 'confirmed' ? `<button class="btn sec sm" data-bk="${b.id}" data-st="attended">참석 처리</button><button class="btn danger sm" data-bk="${b.id}" data-st="refunded">환불</button>` : b.status === 'attended' ? '' : `<button class="btn sec sm" data-bk="${b.id}" data-st="confirmed">복구</button>`}</div></td></tr>`; }).join('')}
+    </tbody></table>` : '<p class="empty">예약이 없습니다. 앱에서 결제를 완료하면 여기에 표시됩니다.</p>'}</div>`;
+}
+
+function programs() {
+  const B = DB.bookings();
+  const P = DB.programs().filter((p) => (state.filter === 'all' || (state.filter === 'hidden' ? p.hidden : !p.hidden)) && match(p.title, p.type, p.area, p.host));
+  return header('프로그램', '앱에 노출되는 클래스 관리 · 변경 사항은 앱 새로고침 시 반영', '<button class="btn lime" id="newProg">+ 프로그램 추가</button>') +
+    toolbar('이름, 종류, 지역, 호스트 검색', [['all', '전체'], ['live', '노출 중'], ['hidden', '숨김']]) +
+    `<div class="card" style="padding:6px 8px">${P.length ? `<table><thead><tr><th>프로그램</th><th>종류</th><th>지역</th><th>시간</th><th>호스트</th><th class="num">가격</th><th class="num">예약</th><th>노출</th><th></th></tr></thead><tbody>
+    ${P.map((p) => `<tr>
+      <td><b>${esc(p.title)}</b><div class="sub">${p.english ? '영어 진행' : ''}${p.beginner ? ' · 초보 환영' : ''}${p.custom ? ' · 신규' : ''}</div></td>
+      <td>${esc(p.type)}</td><td>${esc(p.area)}</td><td>${esc((p.slots || []).join(', '))}</td><td>${esc(p.host)}</td>
+      <td class="num">${won(p.price)}</td><td class="num">${B.filter((b) => b.programId === p.id && b.status !== 'refunded').length}</td>
+      <td><span class="pill ${p.hidden ? 'warn' : 'ok'}">${p.hidden ? '숨김' : '노출'}</span></td>
+      <td><div class="actions"><button class="btn sec sm" data-prog="${p.id}">편집</button><button class="btn sec sm" data-toggle="${p.id}">${p.hidden ? '노출' : '숨기기'}</button></div></td></tr>`).join('')}
+    </tbody></table>` : `<p class="empty">${DB.catalog().length ? '조건에 맞는 프로그램이 없습니다.' : '앱(app.html)을 이 브라우저에서 한 번 열면 프로그램 목록이 불러와집니다.'}</p>`}</div>`;
+}
+
+/* ---------------- drawer forms ---------------- */
+function openDrawer(html) { $('#drawerPanel').innerHTML = html; $('#drawer').classList.remove('hide'); const f = $('#drawerPanel').querySelector('input,button'); if (f) f.focus(); }
+function closeDrawer() { $('#drawer').classList.add('hide'); }
+$('#drawer').addEventListener('click', (e) => { if (e.target.id === 'drawer' || e.target.dataset.close != null) closeDrawer(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+
+function userDrawer(email) {
+  const u = DB.users().find((x) => x.email === email); if (!u) return;
+  const B = DB.bookings().filter((b) => b.userEmail === email);
+  const prefs = u.prefs ? Object.entries(u.prefs).map(([k, v]) => k + ': ' + Object.keys(v || {}).filter((x) => v[x]).join(', ')).join(' / ') : '미설정';
+  const suspended = u.status === 'suspended';
+  openDrawer(`<h3>${esc(u.name)}</h3><span class="pill ${suspended ? 'bad' : 'ok'}" style="align-self:flex-start">${suspended ? '정지' : '활성'}</span>
+    <dl class="dl"><dt>이메일</dt><dd>${esc(u.email)}</dd><dt>회원 ID</dt><dd>${esc(u.id)}</dd><dt>학교</dt><dd>${esc(u.uni || '—')}</dd><dt>국적</dt><dd>${esc(u.nat || '—')}</dd>
+    <dt>가입 방식</dt><dd>${u.social ? esc(u.social) : '이메일'}</dd><dt>마케팅 수신</dt><dd>${u.marketing ? '동의' : '미동의'}</dd><dt>가입일</dt><dd>${date(u.createdAt)}</dd><dt>취향</dt><dd>${esc(prefs)}</dd></dl>
+    <h3 style="font-size:15px;margin-top:8px">예약 ${B.length}건</h3>
+    ${B.length ? B.map((b) => `<div class="rank"><div><span>${esc(b.programTitle)}<div class="sub">${esc(b.slot)}</div></span><span>${won(b.amount)}</span></div></div>`).join('') : '<p class="sub">예약 없음</p>'}
+    <div style="flex:1"></div>
+    <button class="btn ${suspended ? 'lime' : 'sec'}" id="uSuspend">${suspended ? '정지 해제' : '계정 정지'}</button>
+    <button class="btn danger" id="uDelete">회원 삭제</button>
+    <button class="btn sec" data-close>닫기</button>`);
+  $('#uSuspend').onclick = () => { DB.updateUser(email, { status: suspended ? 'active' : 'suspended' }); toast(suspended ? '정지를 해제했습니다' : '계정을 정지했습니다 · 이 회원은 로그인할 수 없습니다'); closeDrawer(); render(); };
+  $('#uDelete').onclick = () => { if (!confirm(u.name + ' 회원을 삭제할까요? 되돌릴 수 없습니다.')) return; DB.deleteUser(email); toast('회원을 삭제했습니다'); closeDrawer(); render(); };
+}
+
+function progDrawer(id) {
+  const p = id ? DB.programs().find((x) => x.id === id) : { id: 'c_' + Date.now().toString(36), custom: true, title: '', type: 'Yoga', area: 'Hongdae', slots: ['19:00'], dur: '60 min', price: 25000, host: '', english: true, beginner: true, day: 0 };
+  if (!p) return;
+  const TYPES = [...new Set(['Yoga', 'Pilates', 'Run', 'Meditate', 'Hike', 'Massage', 'Barre', 'Fitness', 'Defense'].concat(DB.programs().map((x) => x.type)).filter(Boolean))];
+  openDrawer(`<h3>${id ? '프로그램 편집' : '새 프로그램'}</h3>
+    <form id="pForm" style="display:flex;flex-direction:column;gap:12px">
+      <label class="field"><span>프로그램명</span><input class="in" name="title" required value="${esc(p.title)}"></label>
+      <div class="row2"><label class="field"><span>종류</span><select class="in" name="type">${TYPES.map((t) => `<option ${t === p.type ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label class="field"><span>지역</span><input class="in" name="area" value="${esc(p.area)}"></label></div>
+      <div class="row2"><label class="field"><span>시간 (쉼표 구분)</span><input class="in" name="slots" value="${esc((p.slots || []).join(', '))}"></label>
+      <label class="field"><span>소요</span><input class="in" name="dur" value="${esc(p.dur)}"></label></div>
+      <div class="row2"><label class="field"><span>가격 (원)</span><input class="in" name="price" type="number" min="0" step="1000" value="${p.price}"></label>
+      <label class="field"><span>호스트</span><input class="in" name="host" value="${esc(p.host)}"></label></div>
+      <label class="chk"><input type="checkbox" name="english" ${p.english ? 'checked' : ''}> 영어 진행</label>
+      <label class="chk"><input type="checkbox" name="beginner" ${p.beginner ? 'checked' : ''}> 초보 환영</label>
+      <label class="chk"><input type="checkbox" name="buddyDeal" ${p.buddyDeal ? 'checked' : ''}> 버디 10% 할인</label>
+      <p class="err hide" id="pErr"></p>
+      <button class="btn" type="submit">저장</button><button class="btn sec" type="button" data-close>취소</button>
+    </form>`);
+  $('#pForm').onsubmit = (e) => {
+    e.preventDefault(); const f = new FormData(e.target);
+    const title = String(f.get('title')).trim(); const price = Number(f.get('price'));
+    if (!title) { $('#pErr').textContent = '프로그램명을 입력하세요.'; $('#pErr').classList.remove('hide'); return; }
+    if (!(price >= 0)) { $('#pErr').textContent = '가격을 확인하세요.'; $('#pErr').classList.remove('hide'); return; }
+    const patch = { title, type: f.get('type'), area: String(f.get('area')).trim(), slots: String(f.get('slots')).split(',').map((s) => s.trim()).filter(Boolean), dur: String(f.get('dur')).trim(), price, host: String(f.get('host')).trim(), english: !!f.get('english'), beginner: !!f.get('beginner'), buddyDeal: !!f.get('buddyDeal') };
+    DB.saveProgram(p.id, p.custom ? Object.assign({}, p, patch) : patch);
+    toast('저장했습니다'); closeDrawer(); render();
+  };
+}
+
+/* ---------------- event binding ---------------- */
+function bind() {
+  const q = $('#q'); if (q) q.oninput = () => { state.q = q.value; const pos = q.selectionStart; render(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); };
+  document.querySelectorAll('[data-filter]').forEach((b) => b.onclick = () => { state.filter = b.dataset.filter; render(); });
+  document.querySelectorAll('[data-user]').forEach((b) => b.onclick = () => userDrawer(b.dataset.user));
+  document.querySelectorAll('[data-bk]').forEach((b) => b.onclick = () => {
+    if (b.dataset.st === 'refunded' && !confirm('이 예약을 환불 처리할까요?')) return;
+    DB.updateBooking(b.dataset.bk, { status: b.dataset.st, updatedAt: new Date().toISOString() }); toast('예약 상태: ' + STATUS[b.dataset.st][0]); render();
+  });
+  document.querySelectorAll('[data-prog]').forEach((b) => b.onclick = () => progDrawer(b.dataset.prog));
+  document.querySelectorAll('[data-toggle]').forEach((b) => b.onclick = () => { const p = DB.programs().find((x) => x.id === b.dataset.toggle); DB.saveProgram(p.id, p.custom ? Object.assign({}, p, { hidden: !p.hidden }) : { hidden: !p.hidden }); toast(p.hidden ? '앱에 노출합니다' : '앱에서 숨겼습니다'); render(); });
+  const np = $('#newProg'); if (np) np.onclick = () => progDrawer(null);
+}
+
+showApp(sessionStorage.getItem(K.admin) === '1');
+</script>
+</body>
+</html>
