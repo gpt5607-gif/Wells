@@ -7,7 +7,7 @@ Vercel auto-deploys every push to `main`.
 ## Files
 - `app.html` — the whole app prototype in one file (template + small custom runtime + data + i18n). Images are embedded as base64 in the `<style>` block.
 - `admin.html` — admin console (Korean): dashboard, users (suspend/delete), bookings (attend/refund status), programs (edit/hide/add). Talks to `/api/admin/*`.
-- `api/index.js` + `api/_lib/` — the server: one Vercel function for all `/api/*` routes. `app.js` routes and rules, `db.js` Postgres + first-run setup, `schema.js` tables and the 12 seed programs, `crypto.js`, `mail.js` (Resend).
+- `api/index.js` + `api/_lib/` — the server: one Vercel function for all `/api/*` routes. `app.js` routes and rules, `db.js` Postgres + first-run setup, `schema.js` tables and the 12 seed programs, `crypto.js`, `mail.js` (Gmail or Resend).
 - `scripts/dev.mjs`, `test/api.test.mjs` — local server and API tests, both on PGlite (no database install).
 - `index.html` — landing page (uses `img/`).
 - `fonts/` — self-hosted Pretendard (dynamic subset).
@@ -23,7 +23,7 @@ Vercel auto-deploys every push to `main`.
 
 ## Server
 - `npm install`, `npm run dev` → http://localhost:5173 (data in `~/.wells-dev`, admin wellsadmin / wells-admin, codes shown on screen, reset links in the terminal). `npm test` runs the API tests.
-- Env vars: see `.env.example`. Production needs `DATABASE_URL`, `ADMIN_ID`, `ADMIN_PASSWORD`; tables, seed programs and the first admin are created on the first request. Without `RESEND_API_KEY` + `MAIL_FROM`, sign-up is refused unless `DEMO_EMAIL_CODES=1`, and password reset is off.
+- Env vars: see `.env.example`. Production needs `DATABASE_URL`, `ADMIN_ID`, `ADMIN_PASSWORD`; tables, seed programs and the first admin are created on the first request. Without `GMAIL_USER` + `GMAIL_APP_PASSWORD` (or `RESEND_API_KEY` + `MAIL_FROM`), sign-up is refused unless `DEMO_EMAIL_CODES=1`, and password reset is off.
 - The server sets prices; `priceOf()` in `api/_lib/app.js` and the checkout code in `app.html` must match, as must `WEEK` in both.
 - `schema.js` only runs on an empty database. Later table changes need a migration.
 - Still demo: payment (no money moves), chat, feed, buddy matching, class dates (fixed to 21–27 Nov).
