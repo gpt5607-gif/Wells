@@ -207,7 +207,7 @@ const ROUTES = {
       const token = newToken();
       await query('delete from password_resets where user_id = $1 or expires_at < now()', [u.id]);
       await query("insert into password_resets (token_hash, user_id, expires_at) values ($1, $2, now() + interval '30 minutes')", [sha(token), u.id]);
-      const link = appUrl() + '/app.html#reset=' + token;
+      const link = appUrl() + '/app#reset=' + token;
       if (mailReady()) await sendMail(e, 'Reset your WELLS password', `Open this link to set a new password. It works for 30 minutes.\n\n${link}\n\nIf you did not ask for this, ignore this email.`);
       else console.log('[dev] reset link for ' + e + ': ' + link);
     }

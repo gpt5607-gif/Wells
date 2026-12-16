@@ -1,7 +1,7 @@
 # WELLS — handoff notes
 
 Wellness app MVP for international university students in Seoul.
-Live: https://wells-coral.vercel.app (landing) · https://wells-coral.vercel.app/app.html (app).
+Live: https://wells-coral.vercel.app (landing) · https://wells-coral.vercel.app/app (app) · /admin (admin console).
 Vercel auto-deploys every push to `main`.
 
 ## Files
@@ -17,7 +17,7 @@ Vercel auto-deploys every push to `main`.
 - `TPL` template with `{{holes}}`, `<sc-for list as>`, `<sc-if value>`; `comp.renderVals()` returns all values; `comp.setState()` re-renders the whole DOM.
 - `window.__i18n(frag)` translates rendered text (dictionary `T`: `key: [zh, vi, ko]`, regex `RX`). Language = `prefs.lang` chosen in onboarding.
 - Data: `D.P` programs, `D.PEOPLE`, `D.BUDDIES`, `D.GOING`, `IMG` (program id → `.ph-*` photo class). Avatars via CSS vars `--av-<key>`.
-- Auth flow: Splash → Intro → Welcome → Sign up (account → profile → terms) → Verify email → Prefs → Home. Log in / Forgot password from Welcome; reset emails open `app.html#reset=<token>`; Log out on Me. `AUTH` object (above `class Component`) is the API client and caches the account and programs for render(); async actions go through `this.run()`. Google/Apple buttons are hidden (`socialOn: false`) until the server supports them. Screen logic in `authVals(s)`.
+- Auth flow: Splash → Intro → Welcome → Sign up (account → profile → terms) → Verify email → Prefs → Home. Log in / Forgot password from Welcome; reset emails open `/app#reset=<token>`; Log out on Me. `AUTH` object (above `class Component`) is the API client and caches the account and programs for render(); async actions go through `this.run()`. Google/Apple buttons are hidden (`socialOn: false`) until the server supports them. Screen logic in `authVals(s)`.
 - Main flow: Home → Discover → Wells Match (rule-based: distance → time → interests, optional buddy) → Program detail (Step 1 buddy) → Book & pay (Step 2; ₩25,000, first trial ₩15,000, buddy 10%) → Confirmation.
 - Tabs: Home / Discover / Feed / Buddies (Buddies + Chat) / Me. Chat lists only requested buddies.
 

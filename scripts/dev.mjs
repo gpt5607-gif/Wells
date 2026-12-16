@@ -27,6 +27,7 @@ http.createServer(async (req, res) => {
   try {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p === '/') p = '/index.html';
+    else if (!path.extname(p)) p += '.html'; // same as cleanUrls in vercel.json
     const file = path.join(ROOT, p), type = TYPES[path.extname(file)];
     if (!type || !file.startsWith(ROOT + path.sep)) throw new Error('blocked');
     const body = await readFile(file);
