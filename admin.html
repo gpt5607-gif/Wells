@@ -19,7 +19,7 @@
   .login-card { width: 380px; background: #fff; border-radius: 28px; padding: 36px 32px; display: flex; flex-direction: column; gap: 16px; }
   .login-card h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
   .brand { font-weight: 900; font-size: 22px; letter-spacing: -.03em; display: flex; align-items: center; gap: 8px; }
-  .brand i { font-style: normal; font-size: 11px; font-weight: 800; background: var(--lime); padding: 3px 8px; border-radius: 999px; letter-spacing: 0; }
+  .brand i { font-style: normal; font-size: 11px; font-weight: 800; background: var(--lime); color: var(--ink); padding: 3px 8px; border-radius: 999px; letter-spacing: 0; }
 
   /* shell */
   #shell { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
@@ -105,11 +105,10 @@
   <form class="login-card" id="loginForm" novalidate>
     <div class="brand">wells <i>ADMIN</i></div>
     <h1>관리자 로그인</h1>
-    <label class="field"><span>이메일</span><input class="in" id="aEmail" type="email" autocomplete="username" placeholder="admin@wells.kr"></label>
+    <label class="field"><span>아이디</span><input class="in" id="aId" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
     <label class="field"><span>비밀번호</span><input class="in" id="aPw" type="password" autocomplete="current-password"></label>
     <p class="err hide" id="loginErr" role="alert"></p>
     <button class="btn" type="submit" style="min-height:50px">로그인</button>
-    <p class="sub" style="margin:0">데모 계정: admin@wells.kr / wells-admin</p>
   </form>
 </section>
 
@@ -123,7 +122,7 @@
     <button class="nav" data-tab="programs">프로그램 <span class="ct" id="ctPrograms"></span></button>
     <div class="foot">
       <a href="app.html" target="_blank">앱 열기 ↗</a>
-      <span>데이터: 이 브라우저 localStorage (데모)</span>
+      <button class="btn sec sm" id="reloadBtn" style="align-self:flex-start">새로고침</button>
       <button class="btn sec sm" id="logoutBtn" style="align-self:flex-start">로그아웃</button>
     </div>
   </aside>
@@ -134,51 +133,54 @@
 <div id="toast" class="hide" role="status"></div>
 
 <script>
-/* ---------------------------------------------------------------
-   DATA LAYER — reads/writes the same localStorage keys as app.html.
-   Replace each function with a backend call (GET/PATCH /admin/...).
----------------------------------------------------------------- */
-const K = { users: 'wells.users', bookings: 'wells.bookings', catalog: 'wells.catalog', ovr: 'wells.programOverrides', admin: 'wells.adminSession' };
-const ls = {
-  get: (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (_) { return d; } },
-  set: (k, v) => localStorage.setItem(k, JSON.stringify(v))
-};
-const DB = {
-  users: () => Object.values(ls.get(K.users, {})).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')),
-  updateUser: (email, patch) => { const all = ls.get(K.users, {}); if (all[email]) { all[email] = Object.assign({}, all[email], patch); ls.set(K.users, all); } },
-  deleteUser: (email) => { const all = ls.get(K.users, {}); delete all[email]; ls.set(K.users, all); },
-  bookings: () => ls.get(K.bookings, []),
-  updateBooking: (id, patch) => ls.set(K.bookings, DB.bookings().map((b) => b.id === id ? Object.assign({}, b, patch) : b)),
-  catalog: () => ls.get(K.catalog, []),
-  overrides: () => ls.get(K.ovr, {}),
-  programs: () => { const o = DB.overrides(); const base = DB.catalog().map((p) => Object.assign({}, p, o[p.id] || {})); const extra = Object.keys(o).filter((id) => o[id].custom && !base.some((p) => p.id === id)).map((id) => o[id]); return base.concat(extra); },
-  saveProgram: (id, patch) => { const o = DB.overrides(); o[id] = Object.assign({}, o[id] || {}, patch); ls.set(K.ovr, o); }
-};
-const ADMIN = { email: 'admin@wells.kr', pw: 'wells-admin' };
+/* ---------------- server data ----------------
+   One load of everything from /api/admin/data, then each action calls the API and reloads. */
+let data = { users: [], bookings: [], programs: [] };
+const MSG = { bad_email: '이메일 형식을 확인하세요.', bad_login: '아이디 또는 비밀번호가 올바르지 않습니다.', too_many: '시도 횟수가 많습니다. 잠시 후 다시 시도하세요.', login_required: '로그인이 만료되었습니다. 다시 로그인하세요.', already_booked: '이 회원은 같은 프로그램에 다른 유효 예약이 있습니다.', not_found: '이미 삭제되었거나 없는 항목입니다.', bad_title: '프로그램명을 입력하세요.', bad_area: '지역을 입력하세요.', bad_price: '가격을 확인하세요.', bad_slots: '시간은 19:00 형식으로 입력하세요.', bad_type: '종류를 선택하세요.' };
+async function api(method, path, body) {
+  let r, d;
+  try { r = await fetch('/api/admin/' + path, { method, headers: { 'content-type': 'application/json' }, body: method === 'GET' ? undefined : JSON.stringify(body || {}) }); d = await r.json(); }
+  catch (_) { throw new Error('서버에 연결할 수 없습니다.'); }
+  if (r.ok) return d;
+  const code = d.error && d.error.code;
+  if (r.status === 401 && path !== 'login') showApp(false);
+  throw new Error(MSG[code] || '문제가 발생했습니다. 다시 시도하세요.');
+}
+const DB = { users: () => data.users, bookings: () => data.bookings, programs: () => data.programs };
+async function load() { data = await api('GET', 'data'); render(); }
+let busy = false;
+async function act(method, path, body, done, onError) {
+  if (busy) return;
+  busy = true;
+  try { await api(method, path, body); closeDrawer(); await load(); toast(done); }
+  catch (e) { (onError || toast)(e.message); }
+  finally { busy = false; }
+}
 
 /* ---------------- helpers ---------------- */
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const won = (n) => '₩' + Number(n || 0).toLocaleString('ko-KR');
 const date = (iso) => iso ? new Date(iso).toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
-const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.remove('hide'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.add('hide'), 1800); };
+const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.remove('hide'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.add('hide'), 2600); };
 const STATUS = { confirmed: ['확정', 'ok'], attended: ['참석', 'ok'], cancelled: ['취소', 'warn'], refunded: ['환불', 'bad'] };
 const UST = { active: ['활성', 'ok'], suspended: ['정지', 'bad'] };
 const METHOD = { card: '해외카드', apple: 'Apple Pay', kakao: 'KakaoPay' };
 const state = { tab: 'dash', q: '', filter: 'all' };
 
 /* ---------------- auth ---------------- */
-function showApp(on) { $('#login').classList.toggle('hide', on); $('#shell').classList.toggle('hide', !on); if (on) render(); }
-$('#loginForm').addEventListener('submit', (e) => {
+function showApp(on) { $('#login').classList.toggle('hide', on); $('#shell').classList.toggle('hide', !on); if (!on) { closeDrawer(); data = { users: [], bookings: [], programs: [] }; $('#view').innerHTML = ''; } }
+$('#loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const ok = $('#aEmail').value.trim().toLowerCase() === ADMIN.email && $('#aPw').value === ADMIN.pw;
-  const err = $('#loginErr');
-  if (!ok) { err.textContent = '이메일 또는 비밀번호가 올바르지 않습니다.'; err.classList.remove('hide'); return; }
-  err.classList.add('hide'); sessionStorage.setItem(K.admin, '1'); showApp(true);
+  const err = $('#loginErr'), btn = e.target.querySelector('button');
+  err.classList.add('hide'); btn.disabled = true;
+  try { await api('POST', 'login', { id: $('#aId').value, pw: $('#aPw').value }); $('#aPw').value = ''; await load(); showApp(true); }
+  catch (x) { err.textContent = x.message; err.classList.remove('hide'); }
+  finally { btn.disabled = false; }
 });
-$('#logoutBtn').addEventListener('click', () => { sessionStorage.removeItem(K.admin); showApp(false); });
+$('#logoutBtn').addEventListener('click', async () => { try { await api('POST', 'logout'); showApp(false); } catch (e) { toast(e.message); } });
+$('#reloadBtn').addEventListener('click', () => load().then(() => toast('새로고침했습니다'), (e) => toast(e.message)));
 document.querySelectorAll('.nav').forEach((b) => b.addEventListener('click', () => { state.tab = b.dataset.tab; state.q = ''; state.filter = 'all'; render(); }));
-window.addEventListener('storage', () => { if (!$('#shell').classList.contains('hide')) render(); });
 
 /* ---------------- views ---------------- */
 function render() {
@@ -216,7 +218,7 @@ function dash() {
     </div>
     <div class="grid2" style="grid-template-columns:1fr 1fr">
       <div class="card"><h3>국적별 회원</h3><div class="rank">${Object.keys(byNat).length ? Object.entries(byNat).sort((a, b) => b[1] - a[1]).map(([n, c]) => `<div><span>${esc(n)}</span><span>${c}명</span></div>`).join('') : '<p class="empty">회원 없음</p>'}</div></div>
-      <div class="card"><h3>최근 예약</h3>${B.length ? `<div class="rank">${B.slice(0, 5).map((b) => `<div><span>${esc(b.userName)} · ${esc(b.programTitle)}</span><span class="pill ${STATUS[b.status][1]}">${STATUS[b.status][0]}</span></div>`).join('')}</div>` : '<p class="empty">아직 예약이 없습니다</p>'}</div>
+      <div class="card"><h3>최근 예약</h3>${B.length ? `<div class="rank">${B.slice(0, 5).map((b) => `<div><span>${esc(b.userName || '탈퇴한 회원')} · ${esc(b.programTitle)}</span><span class="pill ${STATUS[b.status][1]}">${STATUS[b.status][0]}</span></div>`).join('')}</div>` : '<p class="empty">아직 예약이 없습니다</p>'}</div>
     </div>`;
 }
 
@@ -224,10 +226,10 @@ function users() {
   const B = DB.bookings();
   const rows = DB.users().filter((u) => (state.filter === 'all' || (u.status || 'active') === state.filter) && match(u.name, u.email, u.uni, u.nat));
   return header('회원', '가입한 학생 계정 관리') + toolbar('이름, 이메일, 학교 검색', [['all', '전체'], ['active', '활성'], ['suspended', '정지']]) +
-    `<div class="card" style="padding:6px 8px">${rows.length ? `<table><thead><tr><th>회원</th><th>학교</th><th>국적</th><th>가입 방식</th><th class="num">예약</th><th>가입일</th><th>상태</th><th></th></tr></thead><tbody>
+    `<div class="card" style="padding:6px 8px">${rows.length ? `<table><thead><tr><th>회원</th><th>학교</th><th>국적</th><th class="num">예약</th><th>가입일</th><th>상태</th><th></th></tr></thead><tbody>
     ${rows.map((u) => { const st = UST[u.status || 'active']; return `<tr>
       <td><div class="who"><span class="av">${esc((u.name || '?')[0])}</span><div><b>${esc(u.name)}</b><div class="sub">${esc(u.email)}</div></div></div></td>
-      <td>${esc(u.uni || '—')}</td><td>${esc(u.nat || '—')}</td><td>${u.social ? esc(u.social[0].toUpperCase() + u.social.slice(1)) : '이메일'}</td>
+      <td>${esc(u.uni || '—')}</td><td>${esc(u.nat || '—')}</td>
       <td class="num">${B.filter((b) => b.userEmail === u.email).length}</td><td>${date(u.createdAt)}</td>
       <td><span class="pill ${st[1]}">${st[0]}</span></td>
       <td><div class="actions"><button class="btn sec sm" data-user="${esc(u.email)}">상세</button></div></td></tr>`; }).join('')}
@@ -240,10 +242,10 @@ function bookings() {
   return header('예약·결제', '필터된 유효 매출 ' + won(sum)) + toolbar('회원, 프로그램, 예약번호 검색', [['all', '전체'], ['confirmed', '확정'], ['attended', '참석'], ['cancelled', '취소'], ['refunded', '환불']]) +
     `<div class="card" style="padding:6px 8px">${rows.length ? `<table><thead><tr><th>예약번호</th><th>회원</th><th>프로그램</th><th>일시</th><th>결제</th><th class="num">금액</th><th>상태</th><th></th></tr></thead><tbody>
     ${rows.map((b) => { const st = STATUS[b.status]; return `<tr>
-      <td class="sub">${esc(b.id)}</td>
-      <td><b>${esc(b.userName)}</b><div class="sub">${esc(b.userEmail)}</div></td>
+      <td class="sub" title="${esc(b.id)}">${esc(b.id.slice(0, 8))}</td>
+      <td><b>${esc(b.userName || '탈퇴한 회원')}</b><div class="sub">${esc(b.userEmail)}</div></td>
       <td><b>${esc(b.programTitle)}</b><div class="sub">${esc(b.area || '')}${b.buddy ? ' · 버디' : ''}${b.firstTrial ? ' · 첫 체험' : ''}</div></td>
-      <td>${esc(b.slot)}</td><td>${METHOD[b.method] || esc(b.method)}</td><td class="num"><b>${won(b.amount)}</b></td>
+      <td>${esc(b.when)}</td><td>${METHOD[b.method] || esc(b.method)}</td><td class="num"><b>${won(b.amount)}</b></td>
       <td><span class="pill ${st[1]}">${st[0]}</span></td>
       <td><div class="actions">${b.status === 'confirmed' ? `<button class="btn sec sm" data-bk="${b.id}" data-st="attended">참석 처리</button><button class="btn danger sm" data-bk="${b.id}" data-st="refunded">환불</button>` : b.status === 'attended' ? '' : `<button class="btn sec sm" data-bk="${b.id}" data-st="confirmed">복구</button>`}</div></td></tr>`; }).join('')}
     </tbody></table>` : '<p class="empty">예약이 없습니다. 앱에서 결제를 완료하면 여기에 표시됩니다.</p>'}</div>`;
@@ -261,7 +263,7 @@ function programs() {
       <td class="num">${won(p.price)}</td><td class="num">${B.filter((b) => b.programId === p.id && b.status !== 'refunded').length}</td>
       <td><span class="pill ${p.hidden ? 'warn' : 'ok'}">${p.hidden ? '숨김' : '노출'}</span></td>
       <td><div class="actions"><button class="btn sec sm" data-prog="${p.id}">편집</button><button class="btn sec sm" data-toggle="${p.id}">${p.hidden ? '노출' : '숨기기'}</button></div></td></tr>`).join('')}
-    </tbody></table>` : `<p class="empty">${DB.catalog().length ? '조건에 맞는 프로그램이 없습니다.' : '앱(app.html)을 이 브라우저에서 한 번 열면 프로그램 목록이 불러와집니다.'}</p>`}</div>`;
+    </tbody></table>` : `<p class="empty">조건에 맞는 프로그램이 없습니다.</p>`}</div>`;
 }
 
 /* ---------------- drawer forms ---------------- */
@@ -277,19 +279,19 @@ function userDrawer(email) {
   const suspended = u.status === 'suspended';
   openDrawer(`<h3>${esc(u.name)}</h3><span class="pill ${suspended ? 'bad' : 'ok'}" style="align-self:flex-start">${suspended ? '정지' : '활성'}</span>
     <dl class="dl"><dt>이메일</dt><dd>${esc(u.email)}</dd><dt>회원 ID</dt><dd>${esc(u.id)}</dd><dt>학교</dt><dd>${esc(u.uni || '—')}</dd><dt>국적</dt><dd>${esc(u.nat || '—')}</dd>
-    <dt>가입 방식</dt><dd>${u.social ? esc(u.social) : '이메일'}</dd><dt>마케팅 수신</dt><dd>${u.marketing ? '동의' : '미동의'}</dd><dt>가입일</dt><dd>${date(u.createdAt)}</dd><dt>취향</dt><dd>${esc(prefs)}</dd></dl>
+    <dt>마케팅 수신</dt><dd>${u.marketing ? '동의' : '미동의'}</dd><dt>가입일</dt><dd>${date(u.createdAt)}</dd><dt>취향</dt><dd>${esc(prefs)}</dd></dl>
     <h3 style="font-size:15px;margin-top:8px">예약 ${B.length}건</h3>
-    ${B.length ? B.map((b) => `<div class="rank"><div><span>${esc(b.programTitle)}<div class="sub">${esc(b.slot)}</div></span><span>${won(b.amount)}</span></div></div>`).join('') : '<p class="sub">예약 없음</p>'}
+    ${B.length ? B.map((b) => `<div class="rank"><div><span>${esc(b.programTitle)}<div class="sub">${esc(b.when)}</div></span><span>${won(b.amount)}</span></div></div>`).join('') : '<p class="sub">예약 없음</p>'}
     <div style="flex:1"></div>
     <button class="btn ${suspended ? 'lime' : 'sec'}" id="uSuspend">${suspended ? '정지 해제' : '계정 정지'}</button>
     <button class="btn danger" id="uDelete">회원 삭제</button>
     <button class="btn sec" data-close>닫기</button>`);
-  $('#uSuspend').onclick = () => { DB.updateUser(email, { status: suspended ? 'active' : 'suspended' }); toast(suspended ? '정지를 해제했습니다' : '계정을 정지했습니다 · 이 회원은 로그인할 수 없습니다'); closeDrawer(); render(); };
-  $('#uDelete').onclick = () => { if (!confirm(u.name + ' 회원을 삭제할까요? 되돌릴 수 없습니다.')) return; DB.deleteUser(email); toast('회원을 삭제했습니다'); closeDrawer(); render(); };
+  $('#uSuspend').onclick = () => act('PATCH', 'users/' + u.id, { status: suspended ? 'active' : 'suspended' }, suspended ? '정지를 해제했습니다' : '계정을 정지했습니다 · 이 회원은 로그인할 수 없습니다');
+  $('#uDelete').onclick = () => { if (confirm(u.name + ' 회원을 삭제할까요? 되돌릴 수 없습니다. 예약 기록은 이름 없이 남습니다.')) act('DELETE', 'users/' + u.id, null, '회원을 삭제했습니다'); };
 }
 
 function progDrawer(id) {
-  const p = id ? DB.programs().find((x) => x.id === id) : { id: 'c_' + Date.now().toString(36), custom: true, title: '', type: 'Yoga', area: 'Hongdae', slots: ['19:00'], dur: '60 min', price: 25000, host: '', english: true, beginner: true, day: 0 };
+  const p = id ? DB.programs().find((x) => x.id === id) : { title: '', type: 'Yoga', area: 'Hongdae', slots: ['19:00'], dur: '60 min', price: 25000, host: '', english: true, beginner: true };
   if (!p) return;
   const TYPES = [...new Set(['Yoga', 'Pilates', 'Run', 'Meditate', 'Hike', 'Massage', 'Barre', 'Fitness', 'Defense'].concat(DB.programs().map((x) => x.type)).filter(Boolean))];
   openDrawer(`<h3>${id ? '프로그램 편집' : '새 프로그램'}</h3>
@@ -309,12 +311,8 @@ function progDrawer(id) {
     </form>`);
   $('#pForm').onsubmit = (e) => {
     e.preventDefault(); const f = new FormData(e.target);
-    const title = String(f.get('title')).trim(); const price = Number(f.get('price'));
-    if (!title) { $('#pErr').textContent = '프로그램명을 입력하세요.'; $('#pErr').classList.remove('hide'); return; }
-    if (!(price >= 0)) { $('#pErr').textContent = '가격을 확인하세요.'; $('#pErr').classList.remove('hide'); return; }
-    const patch = { title, type: f.get('type'), area: String(f.get('area')).trim(), slots: String(f.get('slots')).split(',').map((s) => s.trim()).filter(Boolean), dur: String(f.get('dur')).trim(), price, host: String(f.get('host')).trim(), english: !!f.get('english'), beginner: !!f.get('beginner'), buddyDeal: !!f.get('buddyDeal') };
-    DB.saveProgram(p.id, p.custom ? Object.assign({}, p, patch) : patch);
-    toast('저장했습니다'); closeDrawer(); render();
+    const patch = { title: String(f.get('title')), type: f.get('type'), area: String(f.get('area')).trim(), slots: String(f.get('slots')).split(',').map((s) => s.trim()).filter(Boolean), dur: String(f.get('dur')).trim(), price: Number(f.get('price')), host: String(f.get('host')).trim(), english: !!f.get('english'), beginner: !!f.get('beginner'), buddyDeal: !!f.get('buddyDeal') };
+    act(id ? 'PATCH' : 'POST', id ? 'programs/' + id : 'programs', patch, '저장했습니다', (m) => { $('#pErr').textContent = m; $('#pErr').classList.remove('hide'); });
   };
 }
 
@@ -324,15 +322,15 @@ function bind() {
   document.querySelectorAll('[data-filter]').forEach((b) => b.onclick = () => { state.filter = b.dataset.filter; render(); });
   document.querySelectorAll('[data-user]').forEach((b) => b.onclick = () => userDrawer(b.dataset.user));
   document.querySelectorAll('[data-bk]').forEach((b) => b.onclick = () => {
-    if (b.dataset.st === 'refunded' && !confirm('이 예약을 환불 처리할까요?')) return;
-    DB.updateBooking(b.dataset.bk, { status: b.dataset.st, updatedAt: new Date().toISOString() }); toast('예약 상태: ' + STATUS[b.dataset.st][0]); render();
+    if (b.dataset.st === 'refunded' && !confirm('이 예약을 환불 상태로 바꿀까요? 실제 결제 취소는 되지 않습니다.')) return;
+    act('PATCH', 'bookings/' + b.dataset.bk, { status: b.dataset.st }, '예약 상태: ' + STATUS[b.dataset.st][0]);
   });
   document.querySelectorAll('[data-prog]').forEach((b) => b.onclick = () => progDrawer(b.dataset.prog));
-  document.querySelectorAll('[data-toggle]').forEach((b) => b.onclick = () => { const p = DB.programs().find((x) => x.id === b.dataset.toggle); DB.saveProgram(p.id, p.custom ? Object.assign({}, p, { hidden: !p.hidden }) : { hidden: !p.hidden }); toast(p.hidden ? '앱에 노출합니다' : '앱에서 숨겼습니다'); render(); });
+  document.querySelectorAll('[data-toggle]').forEach((b) => b.onclick = () => { const p = DB.programs().find((x) => x.id === b.dataset.toggle); act('PATCH', 'programs/' + p.id, { hidden: !p.hidden }, p.hidden ? '앱에 노출합니다' : '앱에서 숨겼습니다'); });
   const np = $('#newProg'); if (np) np.onclick = () => progDrawer(null);
 }
 
-showApp(sessionStorage.getItem(K.admin) === '1');
+load().then(() => showApp(true), () => showApp(false));
 </script>
 </body>
 </html>

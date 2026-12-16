@@ -1,0 +1,6 @@
+test/
+scripts/
+assets/
+CLAUDE.md
+.env*
+.claude/
