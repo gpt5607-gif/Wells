@@ -7,7 +7,7 @@ Vercel auto-deploys every push to `main`.
 ## Files
 - `app.html` — the whole app prototype in one file (template + small custom runtime + data + i18n). Images are embedded as base64 in the `<style>` block.
 - `admin.html` — admin console (Korean): dashboard, users (suspend/delete), bookings (attend/refund status), programs (edit/hide/add). Talks to `/api/admin/*`.
-- `api/index.js` + `api/_lib/` — the server: one Vercel function for all `/api/*` routes. `app.js` routes and rules, `db.js` Postgres + first-run setup, `schema.js` tables and the 12 seed programs, `crypto.js`, `mail.js` (Naver, Gmail or Resend).
+- `api/index.js` + `api/_lib/` — the server: one Vercel function for all `/api/*` routes. `app.js` routes and rules, `db.js` Postgres + first-run setup, `schema.js` tables and migrations, `crypto.js`, `mail.js` (Naver, Gmail or Resend).
 - `scripts/dev.mjs`, `test/api.test.mjs` — local server and API tests, both on PGlite (no database install).
 - `index.html` — landing page (uses `img/`).
 - `fonts/` — self-hosted Pretendard (dynamic subset).
@@ -16,16 +16,16 @@ Vercel auto-deploys every push to `main`.
 ## How app.html works
 - `TPL` template with `{{holes}}`, `<sc-for list as>`, `<sc-if value>`; `comp.renderVals()` returns all values; `comp.setState()` re-renders the whole DOM.
 - `window.__i18n(frag)` translates rendered text (dictionary `T`: `key: [zh, vi, ko]`, regex `RX`). Language = `prefs.lang` chosen in onboarding.
-- Data: `D.P` programs, `D.PEOPLE`, `D.BUDDIES`, `D.GOING`, `IMG` (program id → `.ph-*` photo class). Avatars via CSS vars `--av-<key>`.
+- Data: `D.P` programs, only from the server (added in /admin; `BLANK` fills in what the form does not ask for, `IMG` maps type → `.ph-*` photo). `D.PEOPLE`, `D.BUDDIES`, `D.GOING`, `POSTS`, `EVENTS`, `CIRCLES` are empty until the server has them; the screens show an empty state. Your avatar is your initial.
 - Auth flow: Splash → Intro → Welcome → Sign up (account → profile → terms) → Verify email → Prefs → Home. Log in / Forgot password from Welcome; reset emails open `/app#reset=<token>`; Log out on Me. `AUTH` object (above `class Component`) is the API client and caches the account and programs for render(); async actions go through `this.run()`. Google/Apple buttons are hidden (`socialOn: false`) until the server supports them. Screen logic in `authVals(s)`.
 - Main flow: Home → Discover → Wells Match (rule-based: distance → time → interests, optional buddy) → Program detail (Step 1 buddy) → Book & pay (Step 2; ₩25,000, first trial ₩15,000, buddy 10%) → Confirmation.
 - Tabs: Home / Discover / Feed / Buddies (Buddies + Chat) / Me. Chat lists only requested buddies.
 
 ## Server
 - `npm install`, `npm run dev` → http://localhost:5173 (data in `~/.wells-dev`, admin wellsadmin / wells-admin, codes shown on screen, reset links in the terminal). `npm test` runs the API tests.
-- Env vars: see `.env.example`. Production needs `DATABASE_URL`, `ADMIN_ID`, `ADMIN_PASSWORD`; tables, seed programs and the first admin are created on the first request. Without `MAIL_USER` + `MAIL_APP_PASSWORD` (or `RESEND_API_KEY` + `MAIL_FROM`), sign-up is refused unless `DEMO_EMAIL_CODES=1`, and password reset is off.
+- Env vars: see `.env.example`. Production needs `DATABASE_URL`, `ADMIN_ID`, `ADMIN_PASSWORD`; tables and the first admin are created on the first request. Without `MAIL_USER` + `MAIL_APP_PASSWORD` (or `RESEND_API_KEY` + `MAIL_FROM`), sign-up is refused unless `DEMO_EMAIL_CODES=1`, and password reset is off.
 - The server sets prices; `priceOf()` in `api/_lib/app.js` and the checkout code in `app.html` must match, as must `WEEK` in both.
-- `schema.js` only runs on an empty database. Later table changes need a migration.
+- `SCHEMA` only runs on an empty database. Put later table changes in `MIGRATIONS` in `schema.js`; each runs once, on the next cold start.
 - Still demo: payment (no money moves), chat, feed, buddy matching, class dates (fixed to 21–27 Nov).
 
 ## Suggested next steps for deeper development

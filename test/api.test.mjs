@@ -5,6 +5,8 @@ import http from 'node:http';
 import { handle } from '../api/_lib/app.js';
 import { useDriver, query } from '../api/_lib/db.js';
 import { localDriver } from '../scripts/local-db.mjs';
+import { SCHEMA } from '../api/_lib/schema.js';
+import { PROGRAMS } from './programs.mjs';
 
 for (const k of ['MAIL_USER', 'MAIL_APP_PASSWORD', 'GMAIL_USER', 'GMAIL_APP_PASSWORD', 'RESEND_API_KEY', 'MAIL_FROM', 'DEMO_EMAIL_CODES', 'VERCEL', 'APP_URL']) delete process.env[k];
 process.env.WELLS_LOCAL = '1';
@@ -12,10 +14,12 @@ delete process.env.ADMIN_EMAIL;
 process.env.ADMIN_ID = 'WellsAdmin';
 process.env.ADMIN_PASSWORD = 'test-admin-1';
 
+const INSERT = 'insert into programs (id,title,type,area,day,slots,dur,price,host,english,beginner,buddy_deal) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)';
 let base, server, driver;
 before(async () => {
   driver = await localDriver();
   useDriver(driver);
+  for (const p of PROGRAMS) await query(INSERT, p);
   server = http.createServer(handle);
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   base = 'http://127.0.0.1:' + server.address().port + '/api/';
@@ -187,4 +191,24 @@ test('cross-site and non-JSON writes are blocked; the Vercel rewrite path works'
   assert.equal((await b('POST', 'auth/logout', {}, { 'content-type': 'text/plain' })).code, 'json_only');
   assert.equal((await b('GET', 'index?__path=programs')).programs.length >= 12, true);
   assert.equal((await b('GET', 'nope')).status, 404);
+});
+
+// Last: it switches to another database.
+test('an existing database loses the demo programs once; real programs and booking records stay', async () => {
+  const old = await localDriver();
+  await old.tx((t) => t.exec(SCHEMA));
+  for (const p of PROGRAMS) await old.query(INSERT, p);
+  await old.query("insert into programs (id,title,type,area,slots,price,custom) values ('c_real','Real','Yoga','Gangnam',array['10:00'],20000,true)");
+  const book = "insert into bookings (program_id,program_title,area,slot,when_label,amount,first_trial,buddy,method,status) values ($1,$2,'x','10:00','x',1,false,false,'card',$3)";
+  await old.query(book, ['p1', 'Demo', 'confirmed']);
+  await old.query(book, ['p2', 'Refunded', 'refunded']);
+  await old.query(book, ['c_real', 'Real', 'confirmed']);
+  try {
+    useDriver(old);
+    const state = async () => [(await query('select id from programs')).map((p) => p.id), (await query('select program_title t, program_id p, status s from bookings order by t')).map((b) => [b.t, b.p, b.s])];
+    const want = [['c_real'], [['Demo', null, 'cancelled'], ['Real', 'c_real', 'confirmed'], ['Refunded', null, 'refunded']]];
+    assert.deepEqual(await state(), want);
+    useDriver(old); // next cold start
+    assert.deepEqual(await state(), want);
+  } finally { useDriver(driver); await old.close(); }
 });

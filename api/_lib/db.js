@@ -1,5 +1,5 @@
 // Postgres access. Production uses DATABASE_URL; tests and `npm run dev` inject a local PGlite via useDriver().
-import { SCHEMA, PROGRAMS } from './schema.js';
+import { SCHEMA, MIGRATIONS } from './schema.js';
 import { hashPassword } from './crypto.js';
 
 let driver = null; // { query(sql, params), tx(fn) }
@@ -42,11 +42,13 @@ async function setup() {
   await driver.tx(async (t) => {
     await t.query('select pg_advisory_xact_lock(727274)'); // two cold starts must not both create tables
     const { rows } = await t.query("select to_regclass('public.bookings') is not null as done");
-    if (!rows[0].done) {
-      await t.exec(SCHEMA);
-      for (const p of PROGRAMS) {
-        await t.query('insert into programs (id,title,type,area,day,slots,dur,price,host,english,beginner,buddy_deal) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)', p);
-      }
+    if (!rows[0].done) await t.exec(SCHEMA);
+    await t.exec('create table if not exists migrations (name text primary key, ran_at timestamptz not null default now()); alter table migrations enable row level security');
+    const ran = new Set((await t.query('select name from migrations')).rows.map((r) => r.name));
+    for (const [name, sql] of MIGRATIONS) {
+      if (ran.has(name)) continue;
+      await t.exec(sql);
+      await t.query('insert into migrations (name) values ($1)', [name]);
     }
     // The admin's login ID lives in users.email; it can be a plain ID like "wellsadmin".
     const id = (process.env.ADMIN_ID || process.env.ADMIN_EMAIL || '').trim().toLowerCase(), pw = process.env.ADMIN_PASSWORD;
