@@ -274,7 +274,7 @@ html,body{margin:0;min-height:100%;background:#EDEDEA}
         <span style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(17,17,17,0) 35%, rgba(17,17,17,0.78) 100%)"></span>
         <span style="position: relative; display: flex; gap: 6px; align-items: center"><span style="font-size: 12px; font-weight: 700; opacity: 0.9">Today's pick</span></span>
         <span style="position: relative; display: flex; align-items: center; gap: 6px; font-size: 22px; font-weight: 800; line-height: 1.15">{{feat.title}}<svg width="18" height="18" viewBox="0 0 24 24" aria-label="Verified" role="img" style="flex: none"><circle cx="12" cy="12" r="11" fill="#2F80ED"></circle><path d="M7 12.3l3.2 3.2L17 8.8" stroke="#FFFFFF" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
-        <span style="position: relative; font-size: 13px; opacity: 0.9">{{feat.firstSlot}} · {{feat.area}}</span>
+        <span style="position: relative; font-size: 13px; opacity: 0.9">{{feat.when}} · {{feat.area}}</span>
       </button></sc-if><sc-if value="{{noFeat}}"><div style="background: #F6F6F3; border-radius: 20px; padding: 22px 18px; text-align: center; font-size: 14px; line-height: 1.5; color: #767676">New programs are coming soon.</div></sc-if>
       </section>
       <section style="display: flex; flex-direction: column; gap: 16px">
@@ -370,7 +370,7 @@ html,body{margin:0;min-height:100%;background:#EDEDEA}
               <span class="{{pinned.phClass}}" style="{{pinned.thumbStyle}}"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="{{pinned.icon}}" stroke="#111111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
               <span style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0">
                 <span style="font-size: 15px; font-weight: 800">{{pinned.title}}</span>
-                <span style="font-size: 12px; color: #A9B3A6">{{pinned.firstSlot}} · {{pinned.getThere}}</span>
+                <span style="font-size: 12px; color: #A9B3A6">{{pinned.when}} · {{pinned.getThere}}</span>
               </span>
               <span aria-hidden="true" style="width: 40px; height: 40px; flex: none; border-radius: 999px; background: #DCFF7A; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#111111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
             </button>
@@ -849,7 +849,7 @@ class Component extends DCLogic {
     AUTH.ready.then(() => this.setState(AUTH.restore()));
     setTimeout(() => this.leaveSplash(), 3900);
     this.state = {
-      screen: resetToken ? 'reset' : 'splash', intro: 0, prev: 'home', selId: null, day: 0,
+      screen: resetToken ? 'reset' : 'splash', intro: 0, prev: 'home', selId: null,
       type: 'All', must: { english: false, beginner: false, card: false, solo: false, women: false, budget: false, buddy: false }, area: 'All', purposes: {}, rsvp: {}, creator: false,
       view: 'list', pinId: null, query: '', ran: false, parsed: null,
       slot: {}, applied: {}, saved: {}, sheet: false, circles: {},
@@ -953,22 +953,29 @@ class Component extends DCLogic {
     const TINT = { Yoga: '#DDEBF7', Run: '#FCE8D8', Hike: '#E4F5D9', Meditate: '#ECE6F7', Pilates: '#F8E1E4', Massage: '#F3EBDC', Barre: '#F8E1E4', Fitness: '#E4F5D9', Defense: '#E6E9F5' };
     const LABEL = { Yoga: 'Yoga', Pilates: 'Pilates', Meditate: 'Meditation', Massage: 'Massage & Spa', Hike: 'Hiking', Run: 'Running', Barre: 'Barre', Fitness: 'Fitness', Defense: 'Self-defense' };
     window.MAPPCT = {"Banpo": [42.5, 68.9], "Bukhansan": [34.2, 6], "Hongdae": [8.8, 43.9], "Jamsil": [91.1, 67.2], "Seongsu": [70.4, 50.2], "Yeonnam": [9.7, 40.5], "Yeouido": [9.2, 60.3], "Ttukseom": [75.5, 57.2], "Seongbuk": [52.2, 26.0], "All": [39.7, 47.3]};
-    const WEEK = [{ d: 'Sat', n: 21 }, { d: 'Sun', n: 22 }, { d: 'Mon', n: 23 }, { d: 'Tue', n: 24 }, { d: 'Wed', n: 25 }, { d: 'Thu', n: 26 }, { d: 'Fri', n: 27 }];
-    const FULL = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+    /* Dates are Seoul time, as text (YYYY-MM-DD), the same as on the server. */
+    const now = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' });
+    const dayOf = (iso) => { const x = new Date(iso), f = (o) => x.toLocaleString('en-US', Object.assign({ timeZone: 'UTC' }, o)); return { date: iso, d: f({ weekday: 'short' }), n: x.getUTCDate(), label: f({ weekday: 'short' }) + ' ' + x.getUTCDate() + ' ' + f({ month: 'short' }), full: f({ weekday: 'long' }) + ' ' + x.getUTCDate() + ' ' + f({ month: 'short' }) }; };
+    const WEEK = [0, 1, 2, 3, 4, 5, 6].map((i) => dayOf(new Date(Date.parse(now.slice(0, 10)) + i * 864e5).toISOString().slice(0, 10))); /* today and the next 6 days */
     /* Programs come only from the server (added on the admin page). These fill in what the admin form does not ask for. */
-    const BLANK = { id: '', title: '', type: 'Yoga', area: '', day: 0, slots: [''], dur: '', price: 0, english: true, beginner: true, solo: true, host: '', hostNote: 'host', soloShare: '', bring: '', getThere: '', meetPoint: 'the entrance', foreignCard: true, x: 62, y: 66 };
+    const BLANK = { id: '', title: '', type: 'Yoga', area: '', date: null, slots: [''], dur: '', price: 0, english: true, beginner: true, solo: true, host: '', hostNote: 'host', soloShare: '', bring: '', getThere: '', meetPoint: 'the entrance', foreignCard: true, x: 62, y: 66 };
     const IMG = { Yoga: 'sunset', Run: 'morningrun', Meditate: 'temple', Pilates: 'pilates', Hike: 'hike', Massage: 'jjim', Barre: 'pilates', Fitness: 'hiit', Defense: 'selfdef' };
     const PALL = Object.values(AUTH.overrides()).map((o) => Object.assign({}, BLANK, o, { getThere: o.area || '', img: IMG[o.type] || null, provider: o.host || 'Partner studio', address: o.area || '', womenOnly: false, buddyDeal: o.buddyDeal ? '10% off for pairs' : null }));
-    const P = PALL.filter((p) => !p.hidden);
-    P.find = (fn) => Array.prototype.find.call(P, fn) || Array.prototype.find.call(PALL, fn); /* hidden programs stay reachable by id (old bookings) */
+    PALL.forEach((p) => {
+      const left = p.date ? p.slots.filter((t) => p.date + ' ' + t > now) : p.slots;
+      p.over = !left.length; if (left.length) p.slots = left;
+      p.dayLabel = p.date ? dayOf(p.date).label : 'Date coming soon'; p.dayFull = p.date ? dayOf(p.date).full : 'Date coming soon';
+    });
+    const key = (p) => (p.date || '9') + ' ' + p.slots[0];
+    const P = PALL.filter((p) => !p.hidden && !p.over).sort((a, b) => key(a) < key(b) ? -1 : 1); /* soonest first, undated last */
+    P.find = (fn) => Array.prototype.find.call(P, fn) || Array.prototype.find.call(PALL, fn); /* hidden and past programs stay reachable by id (old bookings) */
     /* Community data: empty until the server has it. The screens show an empty state. */
     const u = AUTH.restore().user || {};
     const PEOPLE = { me: { n: u.name || 'You', from: u.nat || '', c: '#DCFF7A' } };
     const CIRCLES = [], POSTS = [], CHATS = {}, BUDDIES = [], EVENTS = [], GOING = {};
-    return { ICON, CHECK_ICON, TINT, LABEL, WEEK, FULL, BLANK, P, EVENTS, PEOPLE, CIRCLES, POSTS, CHATS, BUDDIES, GOING };
+    return { ICON, CHECK_ICON, TINT, LABEL, WEEK, BLANK, P, EVENTS, PEOPLE, CIRCLES, POSTS, CHATS, BUDDIES, GOING };
   }
   card(p, D) {
-    const w = D.WEEK[p.day];
     const badges = [];
     if (p.english) badges.push('English');
     if (p.beginner) badges.push('Beginner OK');
@@ -978,8 +985,7 @@ class Component extends DCLogic {
     const tint = D.TINT[p.type];
     return Object.assign({}, p, {
       icon: p.img ? '' : D.ICON[p.type], tint, typeLabel: D.LABEL[p.type], phClass: p.img ? 'ph-' + p.img : '',
-      when: w.d + ' ' + w.n + ' Nov · ' + p.slots[0],
-      firstSlot: w.d + ' ' + p.slots[0],
+      when: p.date ? p.dayLabel + ' · ' + p.slots[0] : 'Date coming soon',
       priceLabel: p.price === 0 ? 'Free' : '₩' + p.price.toLocaleString('en-US'),
       badges,
       thumbStyle: 'width: 64px; height: 64px; flex: none; border-radius: 18px; background: ' + tint + '; display: flex; align-items: center; justify-content: center',
@@ -998,7 +1004,7 @@ class Component extends DCLogic {
     const go = (screen) => () => { const O = ['home', 'discover', 'community', 'circle']; const a = O.indexOf(this.state.screen), b = O.indexOf(screen); this.slide = (a < 0 || b < 0 || a === b) ? null : (b > a ? '60px' : '-60px'); setTimeout(() => this.setState({ screen, sheet: false, editingProfile: false, composeOpen: false, stack: [] }), 180); };
     const all = D.P.map((p) => this.card(p, D));
     const appliedDays = {};
-    Object.keys(s.applied).forEach((id) => { const p = D.P.find((x) => x.id === id); if (p) appliedDays[p.day] = true; });
+    Object.keys(s.applied).forEach((id) => { const p = D.P.find((x) => x.id === id); if (p) appliedDays[p.date] = true; });
 
     // INTRO
     const INTRO = [
@@ -1011,19 +1017,7 @@ class Component extends DCLogic {
     const introLast = ii === INTRO.length - 1;
 
     // HOME
-    const week = D.WEEK.map((w, i) => {
-      const on = s.day === i;
-      const has = D.P.some((p) => p.day === i);
-      return Object.assign({}, w, {
-        pressed: on ? 'true' : 'false', aria: D.FULL[i] + ' ' + w.n,
-        pick: () => this.setState({ day: i }),
-        style: 'font: inherit; width: 44px; border: 0; cursor: pointer; border-radius: 999px; padding: 10px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 3px; ' + (on ? 'background: #111111; color: #FFFFFF' : 'background: transparent; color: #111111'),
-        dotStyle: 'width: 5px; height: 5px; border-radius: 999px; background: ' + (has ? (on ? lime : '#7D8A55') : 'transparent')
-      });
-    });
-    const homeList = all.filter((p) => p.day === s.day);
-    const featRaw = homeList[0] || all[0];
-    const feat = featRaw && Object.assign({}, featRaw, { dayTag: D.WEEK[featRaw.day].d + ' ' + D.WEEK[featRaw.day].n + ' · ' + featRaw.type });
+    const feat = all[0];
     const cats = ['Yoga', 'Pilates', 'Meditate', 'Massage', 'Hike', 'Run', 'Barre', 'Fitness', 'Defense'].map((t) => {
       const n = D.P.filter((p) => p.type === t).length;
       return { label: D.LABEL[t], icon: D.ICON[t], count: n + (n === 1 ? ' program' : ' programs'),
@@ -1073,7 +1067,6 @@ class Component extends DCLogic {
       parsedChips.push('Seoul');
       Object.keys(s.purposes).forEach((k) => { if (s.purposes[k]) parsedChips.push({ friends: 'Meet people', destress: 'De-stress', fit: 'Get fit', korean: 'Try Korean wellness' }[k]); });
       if (pz.types.length) parsedChips.push(pz.types.join(' / '));
-      if (pz.days) parsedChips.push(pz.days.length === 2 ? 'This weekend' : D.WEEK[pz.days[0]].d + ' ' + D.WEEK[pz.days[0]].n + ' Nov');
       if (pz.budget !== null) parsedChips.push(pz.budget === 0 ? 'Free' : '≤ ₩' + pz.budget.toLocaleString('en-US'));
       if (pz.english) parsedChips.push('English');
       if (pz.beginner) parsedChips.push('Beginner-friendly');
@@ -1085,7 +1078,7 @@ class Component extends DCLogic {
       const TAGT = { Yoga: 'Yoga', Pilates: 'Pilates', Meditation: 'Meditate', Running: 'Run', Hiking: 'Hike', 'Massage & Spa': 'Massage', Barre: 'Barre', Fitness: 'Fitness', 'Self-defense': 'Defense', 'Get fit': 'Fitness', 'De-stress': 'Meditate' };
       const MI = s.mInt; const likes = pz.types.length ? pz.types : MI ? Object.keys(MI).filter((k) => MI[k]).map((k) => TAGT[k]).filter(Boolean) : Object.keys(Object.assign({}, PF.tags, ((s.prefs || {}).act) || {})).filter((k) => (PF.tags[k] || ((s.prefs || {}).act || {})[k])).map((k) => TAGT[k]).filter(Boolean);
       const tp = s.mTime || 'any'; const md = s.mDay === undefined ? -1 : s.mDay;
-      const timeOk = (p) => { const h = parseInt(p.slots[0], 10), we = p.day <= 1; if (md > -1 && p.day !== md) return false; return tp === 'any' || (tp === 'morn' && h < 12) || (tp === 'aft' && h >= 12 && h < 17) || (tp === 'eve' && h >= 17); };
+      const timeOk = (p) => { if (md > -1 && p.date !== D.WEEK[md].date) return false; return p.slots.some((t) => { const h = parseInt(t, 10); return tp === 'any' || (tp === 'morn' && h < 12) || (tp === 'aft' && h >= 12 && h < 17) || (tp === 'eve' && h >= 17); }); };
       matchList = all.filter((p) => (pz.budget === null || p.price <= pz.budget) && (!pz.english || p.english) && (!pz.beginner || p.beginner) && (!pz.solo || p.solo))
         .map((p) => { const c = AC[p.area]; const km = c ? Math.hypot((c[0] - home[0]) * 111, (c[1] - home[1]) * 88) : 99; const locT = km < 3 ? 3 : km < 6 ? 2 : km < 10 ? 1 : 0; const tOk = timeOk(p); const iOk = !likes.length || likes.indexOf(p.type) > -1; const bdy = (D.BUDDIES.find((b) => b.prog === p.id) || {}).by || (D.GOING[p.id] || [])[0] || null; const wantB = s.mBuddy !== false; return Object.assign({}, p, { km, bdy, score: locT * 100 + (tOk ? 10 : 0) + (iOk ? 1 : 0) + (wantB && bdy ? 0.5 : 0), tOk, iOk }); })
         .filter((p) => p.tOk && (p.iOk || !pz.types.length) && p.km < 20)
@@ -1102,9 +1095,8 @@ class Component extends DCLogic {
     // DETAIL
     const selRaw = D.P.find((p) => p.id === s.selId) || D.P[0] || D.BLANK;
     const sel = this.card(selRaw, D);
-    const chosenSlot = s.slot[sel.id] || sel.slots[0];
+    const chosenSlot = sel.slots.includes(s.slot[sel.id]) ? s.slot[sel.id] : sel.slots[0];
     sel.langShort = sel.english ? 'English' : 'KR + EN';
-    sel.dayFull = D.FULL[sel.day] + ' ' + D.WEEK[sel.day].n + ' Nov';
     const checks = [
       { q: 'Language', a: sel.english ? 'Taught in English' : 'Korean, with English cue cards', ok: sel.english },
       { q: 'Level', a: sel.beginner ? 'Beginner-friendly — rated by past joiners' : 'Better with some experience', ok: sel.beginner },
@@ -1124,15 +1116,14 @@ class Component extends DCLogic {
     const selCircle = D.CIRCLES.find((c) => c.program === sel.id) || null;
 
     // MY WEEK
-    const myWeek = D.WEEK.map((w, i) => Object.assign({}, w, {
-      style: 'width: 44px; border-radius: 999px; padding: 10px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 3px; ' + (appliedDays[i] ? 'background: #111111; color: #FFFFFF' : 'color: #111111'),
-      dotStyle: 'width: 5px; height: 5px; border-radius: 999px; background: ' + (appliedDays[i] ? lime : 'transparent')
+    const myWeek = D.WEEK.map((w) => Object.assign({}, w, {
+      style: 'width: 44px; border-radius: 999px; padding: 10px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 3px; ' + (appliedDays[w.date] ? 'background: #111111; color: #FFFFFF' : 'color: #111111'),
+      dotStyle: 'width: 5px; height: 5px; border-radius: 999px; background: ' + (appliedDays[w.date] ? lime : 'transparent')
     }));
-    const upcoming = Object.keys(s.applied).filter((id) => D.P.find((p) => p.id === id)).map((id) => {
+    const upcoming = Object.keys(s.applied).filter((id) => { const p = D.P.find((x) => x.id === id); return p && !p.over; }).map((id) => {
       const c = all.find((p) => p.id === id) || this.card(D.P.find((p) => p.id === id), D); /* booked, then hidden by an admin */
-      const w = D.WEEK[c.day];
-      return Object.assign({}, c, { whenSlot: w.d + ' ' + w.n + ' Nov · ' + s.applied[id] });
-    });
+      return Object.assign({}, c, { whenSlot: c.dayLabel + ' · ' + s.applied[id] });
+    }).sort((a, b) => (a.date || '9') < (b.date || '9') ? -1 : 1);
     // COMMUNITY
     const avatar = (key, size, ring, ml) => {
       const pp = D.PEOPLE[key];
@@ -1188,7 +1179,7 @@ class Component extends DCLogic {
       const prog = this.card(D.P.find((x) => x.id === bd.prog), D);
       const sent = !!s.buddyReq[bd.by];
       return { av: avatar(bd.by, 46, 'transparent', 0), name: D.PEOPLE[bd.by].n, from: D.PEOPLE[bd.by].from, note: bd.note + (prog.buddyDeal ? ' · Buddy deal: ' + prog.buddyDeal : ''),
-        progLine: prog.title + ' · ' + prog.firstSlot, openProg: prog.open,
+        progLine: prog.title + ' · ' + prog.when, openProg: prog.open,
         pressed: sent ? 'true' : 'false', label: sent ? 'Chat' : 'Go together',
         toggle: () => sent ? this.setState({ chatWith: bd.by, chatProg: bd.prog }) : this.setState({ buddyReq: Object.assign({}, s.buddyReq, { [bd.by]: true }) }),
         style: 'font: inherit; flex: none; font-size: 13px; font-weight: 800; padding: 10px 14px; min-height: 40px; border-radius: 999px; cursor: pointer; ' + (sent ? 'border: 1.5px solid #111111; background: #111111; color: #FFFFFF' : 'border: 0; background: ' + lime + '; color: #111111') };
@@ -1277,7 +1268,7 @@ class Component extends DCLogic {
       isSplash: s.screen === 'splash', skipSplash: () => this.leaveSplash(), isPrefs: s.screen === 'prefs',
       finishPrefs: () => this.setState({ screen: 'home', stack: [] }),
       isIntro: s.screen === 'intro', isHome: s.screen === 'home', isDiscover: s.screen === 'discover', isMatch: s.screen === 'match',
-      isCircle: s.screen === 'circle', ...(() => { const ck = s.chatWith; if (!ck) return { isChat: false }; const pp = D.PEOPLE[ck]; const pr = D.P.find((x) => x.id === s.chatProg) || D.P[0] || D.BLANK; const seed = [{ me: false, t: 'Hi! I’m ' + pp.n + ' 👋 I’m going to ' + pr.title + ' too.' }, { me: false, t: 'Want to meet 10 minutes early at the entrance?' }]; const msgs = (s.chats && s.chats[ck]) || seed; return { isChat: true, chatName: pp.n, chatFrom: pp.from, chatInitial: pp.n.charAt(0), chatAvStyle: 'width: 40px; height: 40px; flex: none; border-radius: 999px; background: ' + pp.c + '; ' + (ck !== 'me' ? 'background: var(--av-' + ck + ') center/cover; color: transparent; ' : '') + 'font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center', chatProgLine: pr.title + ' · ' + D.WEEK[pr.day].d + ' ' + pr.slots[0], chatMsgs: msgs.map((m) => ({ t: m.t, row: 'display: flex; justify-content: ' + (m.me ? 'flex-end' : 'flex-start'), bubble: 'max-width: 78%; padding: 11px 14px; border-radius: 18px; font-size: 15px; line-height: 1.45; ' + (m.me ? 'background: #DCFF7A; color: #111111; border-bottom-right-radius: 6px' : 'background: #F2F2F0; color: #111111; border-bottom-left-radius: 6px') })), chatDraft: s.chatDraft || '', onChatDraft: (e) => this.setState({ chatDraft: e.target.value }), closeChat: () => this.setState({ chatWith: null }), sendChat: () => { const t = (s.chatDraft || '').trim(); if (!t) return; const next = msgs.concat([{ me: true, t }]); this.setState({ chatDraft: '', chats: Object.assign({}, s.chats, { [ck]: next }) }); setTimeout(() => { const cur = (this.state.chats || {})[ck] || next; this.setState({ chats: Object.assign({}, this.state.chats, { [ck]: cur.concat([{ me: false, t: 'Sounds good! See you there 🙌' }]) }) }); }, 1200); } }; })(), ...(() => { const PF = s.profile || { name: '', area: '', tags: {} }; const setP = (o) => this.setState({ profile: Object.assign({}, PF, o) }); const cs = (on) => 'font: inherit; font-size: 13px; font-weight: 700; padding: 9px 14px; border-radius: 999px; border: 0; cursor: pointer; scale: 1 !important; transition: background-color .3s ease; ' + (on ? 'background: #111111; color: #FFFFFF' : 'background: #F2F2F0; color: #111111'); return { meName: PF.name, meInitial: (PF.name || '').trim().charAt(0).toUpperCase(), meArea: PF.area, meTags: Object.keys(PF.tags).filter((k) => PF.tags[k]), editingProfile: !!s.editingProfile, openEdit: () => this.setState({ editingProfile: true }), closeEdit: () => this.run(async () => { await AUTH.save({ profile: PF }); this.setState(Object.assign({ editingProfile: false }, AUTH.restore())); }, (e) => alert(e.message)), onName: (e) => setP({ name: e.target.value }), areaEdit: ['Hongdae', 'Sinchon', 'Jongno', 'Seongbuk', 'Itaewon', 'Seongsu', 'Gangnam', 'Jamsil'].map((l) => ({ label: l, pressed: PF.area === l ? 'true' : 'false', pick: () => setP({ area: l }), style: cs(PF.area === l) })), tagEdit: ['Yoga', 'Pilates', 'Meditation', 'Running', 'Hiking', 'Massage & Spa', 'Meeting people', 'De-stress', 'Get fit'].map((l) => ({ label: l, pressed: PF.tags[l] ? 'true' : 'false', pick: () => setP({ tags: Object.assign({}, PF.tags, { [l]: !PF.tags[l] }) }), style: cs(!!PF.tags[l]) })) }; })(), isProviders: s.screen === 'providers', goProviders: (e) => { if (e && e.preventDefault) e.preventDefault(); this.slide = '60px'; setTimeout(() => this.setState({ screen: 'providers' }), 140); }, providerApply: () => this.setState({ provApplied: true }), providerLabel: s.provApplied ? '✓ We’ll contact you' : 'Apply as a provider', isDetail: s.screen === 'detail', isCommunity: s.screen === 'community', isCircleDetail: s.screen === 'circleDetail',
+      isCircle: s.screen === 'circle', ...(() => { const ck = s.chatWith; if (!ck) return { isChat: false }; const pp = D.PEOPLE[ck]; const pr = D.P.find((x) => x.id === s.chatProg) || D.P[0] || D.BLANK; const seed = [{ me: false, t: 'Hi! I’m ' + pp.n + ' 👋 I’m going to ' + pr.title + ' too.' }, { me: false, t: 'Want to meet 10 minutes early at the entrance?' }]; const msgs = (s.chats && s.chats[ck]) || seed; return { isChat: true, chatName: pp.n, chatFrom: pp.from, chatInitial: pp.n.charAt(0), chatAvStyle: 'width: 40px; height: 40px; flex: none; border-radius: 999px; background: ' + pp.c + '; ' + (ck !== 'me' ? 'background: var(--av-' + ck + ') center/cover; color: transparent; ' : '') + 'font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center', chatProgLine: pr.title + ' · ' + pr.dayLabel, chatMsgs: msgs.map((m) => ({ t: m.t, row: 'display: flex; justify-content: ' + (m.me ? 'flex-end' : 'flex-start'), bubble: 'max-width: 78%; padding: 11px 14px; border-radius: 18px; font-size: 15px; line-height: 1.45; ' + (m.me ? 'background: #DCFF7A; color: #111111; border-bottom-right-radius: 6px' : 'background: #F2F2F0; color: #111111; border-bottom-left-radius: 6px') })), chatDraft: s.chatDraft || '', onChatDraft: (e) => this.setState({ chatDraft: e.target.value }), closeChat: () => this.setState({ chatWith: null }), sendChat: () => { const t = (s.chatDraft || '').trim(); if (!t) return; const next = msgs.concat([{ me: true, t }]); this.setState({ chatDraft: '', chats: Object.assign({}, s.chats, { [ck]: next }) }); setTimeout(() => { const cur = (this.state.chats || {})[ck] || next; this.setState({ chats: Object.assign({}, this.state.chats, { [ck]: cur.concat([{ me: false, t: 'Sounds good! See you there 🙌' }]) }) }); }, 1200); } }; })(), ...(() => { const PF = s.profile || { name: '', area: '', tags: {} }; const setP = (o) => this.setState({ profile: Object.assign({}, PF, o) }); const cs = (on) => 'font: inherit; font-size: 13px; font-weight: 700; padding: 9px 14px; border-radius: 999px; border: 0; cursor: pointer; scale: 1 !important; transition: background-color .3s ease; ' + (on ? 'background: #111111; color: #FFFFFF' : 'background: #F2F2F0; color: #111111'); return { meName: PF.name, meInitial: (PF.name || '').trim().charAt(0).toUpperCase(), meArea: PF.area, meTags: Object.keys(PF.tags).filter((k) => PF.tags[k]), editingProfile: !!s.editingProfile, openEdit: () => this.setState({ editingProfile: true }), closeEdit: () => this.run(async () => { await AUTH.save({ profile: PF }); this.setState(Object.assign({ editingProfile: false }, AUTH.restore())); }, (e) => alert(e.message)), onName: (e) => setP({ name: e.target.value }), areaEdit: ['Hongdae', 'Sinchon', 'Jongno', 'Seongbuk', 'Itaewon', 'Seongsu', 'Gangnam', 'Jamsil'].map((l) => ({ label: l, pressed: PF.area === l ? 'true' : 'false', pick: () => setP({ area: l }), style: cs(PF.area === l) })), tagEdit: ['Yoga', 'Pilates', 'Meditation', 'Running', 'Hiking', 'Massage & Spa', 'Meeting people', 'De-stress', 'Get fit'].map((l) => ({ label: l, pressed: PF.tags[l] ? 'true' : 'false', pick: () => setP({ tags: Object.assign({}, PF.tags, { [l]: !PF.tags[l] }) }), style: cs(!!PF.tags[l]) })) }; })(), isProviders: s.screen === 'providers', goProviders: (e) => { if (e && e.preventDefault) e.preventDefault(); this.slide = '60px'; setTimeout(() => this.setState({ screen: 'providers' }), 140); }, providerApply: () => this.setState({ provApplied: true }), providerLabel: s.provApplied ? '✓ We’ll contact you' : 'Apply as a provider', isDetail: s.screen === 'detail', isCommunity: s.screen === 'community', isCircleDetail: s.screen === 'circleDetail',
       showTabs: ['tour', 'prefs', 'splash', 'welcome', 'signup', 'verify', 'login', 'forgot', 'reset', 'detail', 'intro', 'circleDetail', 'providers'].indexOf(s.screen) === -1 && !s.editingProfile && !s.composeOpen && !s.showFilters && !s.areaSheet && !s.checkout && !s.chatWith,
       introTitle: INTRO[ii].t, introDots, introLast,
       introSlides: INTRO.map((x) => ({ cls: 'ph-' + x.img })), introTrack: 'position: absolute; top: 0; left: 0; height: 844px; width: ' + (390 * INTRO.length) + 'px; display: flex; transform: translateX(' + (-390 * ii) + 'px); transition: transform .55s cubic-bezier(.22,1,.36,1)',
@@ -1305,7 +1296,7 @@ class Component extends DCLogic {
       chatDraft: s.chatDraft, onChatType: (e) => this.setState({ chatDraft: e.target.value }),
       sendChat: (e) => { if (e && e.preventDefault) e.preventDefault(); const t = (s.chatDraft || '').trim(); if (!t) return;
         this.setState({ chatDraft: '', chats: Object.assign({}, s.chats, { [cRaw.id]: (s.chats[cRaw.id] || []).concat([{ who: 'You', text: t, mine: true }]) }) }); },
-      week, homeList, homeEmpty: homeList.length === 0, dayLabel: D.FULL[s.day] + ' ' + D.WEEK[s.day].n, feat, cats,
+      feat, cats,
       dq: s.dq, hasDq: !!s.dq, onDq: (e) => this.setState({ dq: e.target.value }), clearDq: () => this.setState({ dq: '' }),
       typeChips: typeChips.map((c) => Object.assign({}, c, { style: chipS(c.pressed === 'true') })),
       mustChips: mustChips.map((c) => Object.assign({}, c, { label: c.label.replace('✓ ', ''), style: chipS(c.pressed === 'true') })),
@@ -1315,7 +1306,7 @@ class Component extends DCLogic {
       resetFilters: () => this.setState({ must: { english: false, beginner: false, card: false, solo: false, women: false, budget: false, buddy: false }, area: 'All' }),
       filterBtnLabel: 'Filters' + (filterCount ? ' · ' + filterCount : ''), filterCount, hasFilterCount: filterCount > 0, filterIconColor: filterCount ? '#FFFFFF' : '#111111', filterIconStyle: 'position: absolute; right: 5px; top: 5px; width: 42px; height: 42px; border-radius: 999px; border: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; background: ' + (filterCount ? '#111111' : '#FFFFFF'), filterBtnStyle: chipS(filterCount > 0),
       showLabel: 'Show ' + discoverList.length + (discoverList.length === 1 ? ' program' : ' programs'), discoverList, discoverEmpty: discoverList.length === 0,
-      discoverCount: discoverList.length + (discoverList.length === 1 ? ' program' : ' programs') + ' this week',
+      discoverCount: discoverList.length + (discoverList.length === 1 ? ' program' : ' programs'),
       isList: s.view === 'list', isMap: s.view === 'map',
       showList: () => this.setState({ view: 'list' }), showMap: () => this.setState({ view: 'map' }),
       listPressed: s.view === 'list' ? 'true' : 'false', mapPressed: s.view === 'map' ? 'true' : 'false',
@@ -1348,18 +1339,13 @@ class Component extends DCLogic {
         if (/fitness|hiit|gym|strength|헬스|피트니스/.test(q)) types.push('Fitness');
         if (/self.?defen|defense|호신/.test(q)) types.push('Defense');
         if (!types.length) { const PT = { friends: [], destress: ['Meditate', 'Yoga', 'Massage'], fit: ['Run', 'Fitness', 'Pilates', 'Barre'], korean: ['Massage', 'Hike'] }; Object.keys(s.purposes).forEach((k) => { if (s.purposes[k]) PT[k].forEach((t) => { if (types.indexOf(t) < 0) types.push(t); }); }); }
-        let days = null;
-        if (/weekend|주말/.test(q)) days = [0, 1];
-        else if (/today|tonight|오늘/.test(q)) days = [0];
-        else if (/sunday|tomorrow|일요일|내일/.test(q)) days = [1];
-        else if (/monday|월요일/.test(q)) days = [2];
         let budget = null;
         const m = q.match(/(\d{1,3}(?:,\d{3})+|\d{4,6})/);
         if (m) budget = parseInt(m[1].replace(/,/g, ''), 10);
         const k = q.match(/(\d+)\s*k\b/); if (budget === null && k) budget = parseInt(k[1], 10) * 1000;
         const man = q.match(/(\d+)\s*만/); if (budget === null && man) budget = parseInt(man[1], 10) * 10000;
         if (budget === null && /free|무료/.test(q)) budget = 0;
-        this.setState({ ran: false, loading: true }); setTimeout(() => this.setState({ loading: false }), 1300); this.setState({ ran: true, parsed: { types, days, budget,
+        this.setState({ ran: false, loading: true }); setTimeout(() => this.setState({ loading: false }), 1300); this.setState({ ran: true, parsed: { types, budget,
           english: /english|영어/.test(q), beginner: /beginner|first|new to|초보|처음/.test(q),
           solo: /alone|solo|by myself|with people|혼자/.test(q) || !!s.purposes.friends } });
       },
@@ -1378,23 +1364,23 @@ class Component extends DCLogic {
       toggleBuddy: () => this.setState({ soloBuddy: Object.assign({}, s.soloBuddy, { [sel.id]: !buddyOn }) }),
       hasSelCircle: !!selCircle, selCircleName: selCircle ? selCircle.name : '', openSelCircle: selCircle ? openCircle(selCircle.id) : () => {}, savedPressed: s.saved[sel.id] ? 'true' : 'false', saveFill: s.saved[sel.id] ? lime : 'none',
       toggleSave: () => this.setState({ saved: Object.assign({}, s.saved, { [sel.id]: !s.saved[sel.id] }) }),
-      applyLabel: isApplied ? '✓ Booked · ' + s.applied[sel.id] : 'Book · ' + chosenSlot + ' · ' + (Object.keys(s.applied).length === 0 ? '₩15,000' : sel.priceLabel),
+      applyLabel: isApplied ? '✓ Booked · ' + s.applied[sel.id] : !sel.date ? 'Date coming soon' : 'Book · ' + chosenSlot + ' · ' + (Object.keys(s.applied).length === 0 ? '₩15,000' : sel.priceLabel),
       applyStyle: 'font: inherit; flex: 1; font-size: 16px; font-weight: 800; height: 56px; border-radius: 999px; cursor: pointer; ' + (isApplied ? 'border: 0; background: #111111; color: ' + lime : 'border: 0; background: ' + lime + '; color: #111111; box-shadow: 0 0 26px rgba(220,255,122,.35)'),
-      apply: () => { if (isApplied) return; this.setState({ checkout: true }); },
+      apply: () => { if (isApplied || !sel.date) return; this.setState({ checkout: true }); },
       isCheckout: !!s.checkout, closeCheckout: () => this.setState({ checkout: false, payErr: '' }),
-      coWhen: D.WEEK[sel.day].d + ' ' + D.WEEK[sel.day].n + ' Nov · ' + chosenSlot, coBuddyLabel: buddyOn ? 'Buddy requested' : 'Going solo', coBuddySub: buddyOn ? 'We’ll pair you before the class' : 'Add a buddy for company' + (sel.buddyDeal ? ' and 10% off' : ''), coBuddyBtn: buddyOn ? 'Remove' : 'Add', coToggleBuddy: () => this.setState({ soloBuddy: Object.assign({}, s.soloBuddy, { [sel.id]: !buddyOn }) }),
+      coWhen: sel.dayLabel + ' · ' + chosenSlot, coBuddyLabel: buddyOn ? 'Buddy requested' : 'Going solo', coBuddySub: buddyOn ? 'We’ll pair you before the class' : 'Add a buddy for company' + (sel.buddyDeal ? ' and 10% off' : ''), coBuddyBtn: buddyOn ? 'Remove' : 'Add', coToggleBuddy: () => this.setState({ soloBuddy: Object.assign({}, s.soloBuddy, { [sel.id]: !buddyOn }) }),
       ...(() => { const first = Object.keys(s.applied).length === 0; const base = first ? Math.min(15000, sel.price) : sel.price; const disc = buddyOn && sel.buddyDeal ? Math.round(base * 0.1) : 0; return { coPrice: '₩' + sel.price.toLocaleString('en-US'), coIsFirst: first && sel.price > 15000, coFirstDisc: '−₩' + Math.max(0, sel.price - 15000).toLocaleString('en-US'), coHasDisc: disc > 0, coDisc: '−₩' + disc.toLocaleString('en-US'), coTotal: '₩' + (base - disc).toLocaleString('en-US') }; })(),
       payMethods: [['card', 'Foreign card'], ['apple', 'Apple Pay'], ['kakao', 'KakaoPay']].map(([k, l]) => { const on = (s.payM || 'card') === k; return { label: l, pressed: on ? 'true' : 'false', pick: () => this.setState({ payM: k }), style: 'font: inherit; flex: 1; font-size: 13px; font-weight: 800; padding: 14px 6px; border-radius: 16px; border: 0; cursor: pointer; scale: 1 !important; transition: background-color .3s ease; ' + (on ? 'background: #111111; color: #FFFFFF' : 'background: #FFFFFF; color: #111111') }; }),
       payNow: () => { const first = Object.keys(s.applied).length === 0; const base = first ? Math.min(15000, sel.price) : sel.price; const disc = buddyOn && sel.buddyDeal ? Math.round(base * 0.1) : 0; return this.run(async () => {
-        await AUTH.book({ programId: sel.id, slot: chosenSlot, amount: base - disc, buddy: buddyOn, method: s.payM || 'card' });
+        await AUTH.book({ programId: sel.id, date: sel.date, slot: chosenSlot, amount: base - disc, buddy: buddyOn, method: s.payM || 'card' });
         this.setState(Object.assign({ checkout: false, payErr: '', sheet: true }, { applied: AUTH.restore().applied }));
       }, async (e) => {
         if (e.code === 'login_required') return this.setState({ screen: 'login', checkout: false, auth: {}, authErr: e.message });
-        if (['price_changed', 'no_slot', 'no_program'].includes(e.code)) await AUTH.loadPrograms().catch(() => {}); /* show the new price or time */
+        if (['price_changed', 'date_changed', 'no_date', 'started', 'no_slot', 'no_program'].includes(e.code)) await AUTH.loadPrograms().catch(() => {}); /* show the new price or time */
         this.setState({ payErr: e.message, slot: {} });
       }); },
       payErr: s.payErr || false,
-      showSheet: s.sheet, sheetWhen: D.WEEK[sel.day].d + ' ' + D.WEEK[sel.day].n + ' Nov, ' + (s.applied[sel.id] || chosenSlot),
+      showSheet: s.sheet, sheetWhen: sel.dayLabel + ', ' + (s.applied[sel.id] || chosenSlot),
       closeSheet: () => this.setState({ sheet: false }),
       stats: [{ k: 'Sessions', v: String(Object.keys(s.applied).length) }, { k: 'Buddies', v: String(Object.keys(s.buddyReq).length) }, { k: 'Badges', v: String(badgeList.filter((b) => b.on).length) }],
       badges: badgeList.map((b) => Object.assign({}, b, {
@@ -1450,6 +1436,7 @@ const T={
 "Beginner-friendly — rated by past joiners":["新手友好 — 来自往期学员评价", "Thân thiện người mới — theo đánh giá học viên", "초보 환영 — 참여자 평가 기준"],
 "About half the group usually comes solo":["通常约一半人独自参加", "Khoảng một nửa thường đi một mình", "보통 절반 정도는 혼자 와요"],
 "Mats provided — bring water and a light jacket":["提供瑜伽垫 — 请带水和薄外套", "Có thảm — mang nước và áo khoác mỏng", "매트 제공 — 물과 가벼운 겉옷을 챙기세요"],
+"Date coming soon":["日期待定", "Sắp có lịch", "날짜 준비 중"],
 "New programs are coming soon.":["新课程即将上线。", "Chương trình mới sắp ra mắt.", "새 프로그램을 준비 중이에요."],
 "No posts yet. Be the first to share something.":["还没有帖子。来发第一条吧。", "Chưa có bài viết. Hãy là người đầu tiên chia sẻ.", "아직 글이 없어요. 첫 글을 남겨보세요."],
 "No buddies yet. Turn on “Find me a buddy” when you book a program.":["还没有搭子。预约课程时可开启“帮我找搭子”。", "Chưa có bạn đồng hành. Hãy bật “Tìm bạn cho tôi” khi đặt chương trình.", "아직 버디가 없어요. 프로그램을 예약할 때 버디 찾기를 켜 보세요."],
@@ -1508,12 +1495,12 @@ const T={
 };
 const PH={'Message…':['输入消息…','Nhắn tin…','메시지 입력…'],'Search yoga, Seongsu, host…':['搜索瑜伽、圣水、主持人…','Tìm yoga, Seongsu, host…','요가, 성수, 호스트 검색…'],'What do you feel like doing? e.g. easy yoga this weekend in English, not alone':['你想做什么？例：这周末用英语上的轻松瑜伽，不想一个人','Bạn muốn làm gì? VD: yoga nhẹ cuối tuần bằng tiếng Anh, không đi một mình','하고 싶은 걸 적어주세요. 예: 이번 주말 영어로 하는 쉬운 요가, 혼자 말고'],'Share a tip, a question, or ask who wants to go together':['分享小贴士、提问，或找人一起去','Chia sẻ mẹo, đặt câu hỏi hoặc rủ người đi cùng','팁이나 질문을 남기거나 같이 갈 사람을 찾아보세요']};
 const DAY={Mon:['周一','T2','월'],Tue:['周二','T3','화'],Wed:['周三','T4','수'],Thu:['周四','T5','목'],Fri:['周五','T6','금'],Sat:['周六','T7','토'],Sun:['周日','CN','일'],Monday:['周一','Thứ Hai','월요일'],Tuesday:['周二','Thứ Ba','화요일'],Wednesday:['周三','Thứ Tư','수요일'],Thursday:['周四','Thứ Năm','목요일'],Friday:['周五','Thứ Sáu','금요일'],Saturday:['周六','Thứ Bảy','토요일'],Sunday:['周日','Chủ Nhật','일요일']};
-const MON={Nov:11,Dec:12};
+const MON={Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
 const RX=[[/^Hi! I’m (.+) 👋 I’m going to (.+) too\.$/,['嗨！我是 $1 👋 我也要去 $2。','Chào! Mình là $1 👋 Mình cũng đi $2.','안녕하세요! $1이에요 👋 저도 $2에 가요.']],[/^You're in, (.+)\.$/,['预约成功，$1！','Đã đặt xong, $1!','예약 완료, $1님!']],[/^(.+) km away$/,['$1 公里','cách $1 km','$1km 거리']],[/^with (.+)$/,['$1 老师','cùng $1','$1 강사']],[/^(\d+) min$/,['$1 分钟','$1 phút','$1분']],[/^(\d+) min walk$/,['步行 $1 分钟','đi bộ $1 phút','도보 $1분']],[/^(.+) Stn exit (\d+)$/,['$1站 $2号出口','Ga $1 lối $2','$1역 $2번 출구']],[/^(\d+) replies$/,['$1 条回复','$1 trả lời','댓글 $1개']],[/^(₩[\d,]+) all-in$/,['$1 全包','$1 trọn gói','$1 (모두 포함)']],[/^foreign cards OK$/,['可用外国卡','nhận thẻ nước ngoài','해외 카드 가능']],[/^(.+) are going from WELLS$/,['$1 通过 WELLS 参加','$1 đi cùng WELLS','$1 님이 WELLS로 참여해요']],
-[/^(\d+) members$/,['$1 名成员','$1 thành viên','멤버 $1명']],[/^(\d+)\/(\d+) going$/,['$1/$2 人参加','$1/$2 người đi','$1/$2명 참가']],[/^Show (\d+) programs?$/,['显示 $1 个课程','Xem $1 chương trình','프로그램 $1개 보기']],[/^(\d+) programs? this week$/,['本周 $1 个课程','$1 chương trình tuần này','이번 주 프로그램 $1개']],[/^Your (\d+) match(es)?$/,['你的 $1 个匹配','$1 lớp phù hợp','매칭 $1개']],[/^Apply$/,['报名','Đăng ký','신청']],[/^(\d+) going$/,['$1 人参加','$1 người đi','$1명 참가']]];
+[/^(\d+) members$/,['$1 名成员','$1 thành viên','멤버 $1명']],[/^(\d+)\/(\d+) going$/,['$1/$2 人参加','$1/$2 người đi','$1/$2명 참가']],[/^Show (\d+) programs?$/,['显示 $1 个课程','Xem $1 chương trình','프로그램 $1개 보기']],[/^(\d+) programs?$/,['$1 个课程','$1 chương trình','프로그램 $1개']],[/^Your (\d+) match(es)?$/,['你的 $1 个匹配','$1 lớp phù hợp','매칭 $1개']],[/^Apply$/,['报名','Đăng ký','신청']],[/^(\d+) going$/,['$1 人参加','$1 người đi','$1명 참가']]];
 const LANG={'中文':0,'Tiếng Việt':1,'한국어':2};
 function seg(t,li){const r=T[t];if(r)return r[li];
- let m=t.match(/^(\w+) (\d{1,2})(?: (Nov|Dec))?$/);if(m&&DAY[m[1]]){const d=DAY[m[1]][li],mo=m[3]?MON[m[3]]:null;return li===2?(mo?mo+'월 ':'')+m[2]+'일 ('+d+')':li===0?(mo?mo+'月':'')+m[2]+'日 '+d:d+' '+m[2]+(mo?'/'+mo:'');}
+ let m=t.match(/^(\w+) (\d{1,2})(?: ([A-Z][a-z]{2}))?$/);if(m&&DAY[m[1]]&&(!m[3]||MON[m[3]])){const d=DAY[m[1]][li],mo=m[3]?MON[m[3]]:null;return li===2?(mo?mo+'월 ':'')+m[2]+'일 ('+d+')':li===0?(mo?mo+'月':'')+m[2]+'日 '+d:d+' '+m[2]+(mo?'/'+mo:'');}
  m=t.match(/^Every other (\w+) (.+)$/);if(m&&DAY[m[1]])return (li===2?'격주 '+DAY[m[1]][2]+' ':li===0?'隔周'+DAY[m[1]][0]+' ':'Cách tuần '+DAY[m[1]][1]+' ')+m[2];
  m=t.match(/^Every (\w+) (.+)$/);if(m&&DAY[m[1]])return (li===2?'매주 '+DAY[m[1]][2]+' ':li===0?'每'+DAY[m[1]][0]+' ':'Mỗi '+DAY[m[1]][1]+' ')+m[2];
  m=t.match(/^(\w+) (\d{1,2}:\d\d)$/);if(m&&DAY[m[1]])return DAY[m[1]][li]+' '+m[2];

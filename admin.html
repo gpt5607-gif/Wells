@@ -136,7 +136,7 @@
 /* ---------------- server data ----------------
    One load of everything from /api/admin/data, then each action calls the API and reloads. */
 let data = { users: [], bookings: [], programs: [] };
-const MSG = { bad_email: '이메일 형식을 확인하세요.', bad_login: '아이디 또는 비밀번호가 올바르지 않습니다.', too_many: '시도 횟수가 많습니다. 잠시 후 다시 시도하세요.', login_required: '로그인이 만료되었습니다. 다시 로그인하세요.', already_booked: '이 회원은 같은 프로그램에 다른 유효 예약이 있습니다.', not_found: '이미 삭제되었거나 없는 항목입니다.', bad_title: '프로그램명을 입력하세요.', bad_area: '지역을 입력하세요.', bad_price: '가격을 확인하세요.', bad_slots: '시간은 19:00 형식으로 입력하세요.', bad_type: '종류를 선택하세요.' };
+const MSG = { bad_email: '이메일 형식을 확인하세요.', bad_login: '아이디 또는 비밀번호가 올바르지 않습니다.', too_many: '시도 횟수가 많습니다. 잠시 후 다시 시도하세요.', login_required: '로그인이 만료되었습니다. 다시 로그인하세요.', already_booked: '이 회원은 같은 프로그램에 다른 유효 예약이 있습니다.', not_found: '이미 삭제되었거나 없는 항목입니다.', bad_title: '프로그램명을 입력하세요.', bad_area: '지역을 입력하세요.', bad_price: '가격을 확인하세요.', bad_slots: '시간은 19:00 형식으로 입력하세요.', bad_type: '종류를 선택하세요.', bad_date: '날짜를 선택하세요.', past_date: '이미 지난 날짜입니다. 오늘 이후로 선택하세요.', class_over: '예약이 있는 지난 수업은 날짜를 바꿀 수 없습니다. 다음 수업은 새 프로그램으로 추가하세요.' };
 async function api(method, path, body) {
   let r, d;
   try { r = await fetch('/api/admin/' + path, { method, headers: { 'content-type': 'application/json' }, body: method === 'GET' ? undefined : JSON.stringify(body || {}) }); d = await r.json(); }
@@ -162,6 +162,8 @@ const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const won = (n) => '₩' + Number(n || 0).toLocaleString('ko-KR');
 const date = (iso) => iso ? new Date(iso).toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
+const day = (d) => d ? new Date(d).toLocaleDateString('ko-KR', { year: d.slice(0, 4) === today().slice(0, 4) ? undefined : 'numeric', month: 'long', day: 'numeric', weekday: 'short', timeZone: 'UTC' }) : '';
 const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.remove('hide'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.add('hide'), 2600); };
 const STATUS = { confirmed: ['확정', 'ok'], attended: ['참석', 'ok'], cancelled: ['취소', 'warn'], refunded: ['환불', 'bad'] };
 const UST = { active: ['활성', 'ok'], suspended: ['정지', 'bad'] };
@@ -256,10 +258,10 @@ function programs() {
   const P = DB.programs().filter((p) => (state.filter === 'all' || (state.filter === 'hidden' ? p.hidden : !p.hidden)) && match(p.title, p.type, p.area, p.host));
   return header('프로그램', '앱에 노출되는 클래스 관리 · 변경 사항은 앱 새로고침 시 반영', '<button class="btn lime" id="newProg">+ 프로그램 추가</button>') +
     toolbar('이름, 종류, 지역, 호스트 검색', [['all', '전체'], ['live', '노출 중'], ['hidden', '숨김']]) +
-    `<div class="card" style="padding:6px 8px">${P.length ? `<table><thead><tr><th>프로그램</th><th>종류</th><th>지역</th><th>시간</th><th>호스트</th><th class="num">가격</th><th class="num">예약</th><th>노출</th><th></th></tr></thead><tbody>
+    `<div class="card" style="padding:6px 8px">${P.length ? `<table><thead><tr><th>프로그램</th><th>종류</th><th>지역</th><th>날짜</th><th>시간</th><th>호스트</th><th class="num">가격</th><th class="num">예약</th><th>노출</th><th></th></tr></thead><tbody>
     ${P.map((p) => `<tr>
       <td><b>${esc(p.title)}</b><div class="sub">${p.english ? '영어 진행' : ''}${p.beginner ? ' · 초보 환영' : ''}${p.custom ? ' · 신규' : ''}</div></td>
-      <td>${esc(p.type)}</td><td>${esc(p.area)}</td><td>${esc((p.slots || []).join(', '))}</td><td>${esc(p.host)}</td>
+      <td>${esc(p.type)}</td><td>${esc(p.area)}</td><td>${p.date ? esc(day(p.date)) + (p.date < today() ? '<div class="sub">지난 수업</div>' : '') : '<span class="pill warn">날짜 미정</span>'}</td><td>${esc((p.slots || []).join(', '))}</td><td>${esc(p.host)}</td>
       <td class="num">${won(p.price)}</td><td class="num">${B.filter((b) => b.programId === p.id && b.status !== 'refunded').length}</td>
       <td><span class="pill ${p.hidden ? 'warn' : 'ok'}">${p.hidden ? '숨김' : '노출'}</span></td>
       <td><div class="actions"><button class="btn sec sm" data-prog="${p.id}">편집</button><button class="btn sec sm" data-toggle="${p.id}">${p.hidden ? '노출' : '숨기기'}</button></div></td></tr>`).join('')}
@@ -291,14 +293,17 @@ function userDrawer(email) {
 }
 
 function progDrawer(id) {
-  const p = id ? DB.programs().find((x) => x.id === id) : { title: '', type: 'Yoga', area: 'Hongdae', slots: ['19:00'], dur: '60 min', price: 25000, host: '', english: true, beginner: true };
+  const p = id ? DB.programs().find((x) => x.id === id) : { title: '', type: 'Yoga', area: 'Hongdae', date: '', slots: ['19:00'], dur: '60 min', price: 25000, host: '', english: true, beginner: true };
   if (!p) return;
+  const booked = DB.bookings().filter((b) => id && b.programId === id && (b.status === 'confirmed' || b.status === 'attended')).length;
   const TYPES = [...new Set(['Yoga', 'Pilates', 'Run', 'Meditate', 'Hike', 'Massage', 'Barre', 'Fitness', 'Defense'].concat(DB.programs().map((x) => x.type)).filter(Boolean))];
   openDrawer(`<h3>${id ? '프로그램 편집' : '새 프로그램'}</h3>
     <form id="pForm" style="display:flex;flex-direction:column;gap:12px">
       <label class="field"><span>프로그램명</span><input class="in" name="title" required value="${esc(p.title)}"></label>
       <div class="row2"><label class="field"><span>종류</span><select class="in" name="type">${TYPES.map((t) => `<option ${t === p.type ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       <label class="field"><span>지역</span><input class="in" name="area" value="${esc(p.area)}"></label></div>
+      <label class="field"><span>날짜</span><input class="in" name="date" type="date" required min="${p.date && p.date < today() ? p.date : today()}" value="${esc(p.date || '')}"></label>
+      ${booked ? `<p class="sub">예약 ${booked}건이 있습니다. 날짜를 바꾸면 예약 날짜도 함께 바뀌지만, 학생에게 자동으로 알림이 가지는 않습니다.</p>` : ''}
       <div class="row2"><label class="field"><span>시간 (쉼표 구분)</span><input class="in" name="slots" value="${esc((p.slots || []).join(', '))}"></label>
       <label class="field"><span>소요</span><input class="in" name="dur" value="${esc(p.dur)}"></label></div>
       <div class="row2"><label class="field"><span>가격 (원)</span><input class="in" name="price" type="number" min="0" step="1000" value="${p.price}"></label>
@@ -311,7 +316,7 @@ function progDrawer(id) {
     </form>`);
   $('#pForm').onsubmit = (e) => {
     e.preventDefault(); const f = new FormData(e.target);
-    const patch = { title: String(f.get('title')), type: f.get('type'), area: String(f.get('area')).trim(), slots: String(f.get('slots')).split(',').map((s) => s.trim()).filter(Boolean), dur: String(f.get('dur')).trim(), price: Number(f.get('price')), host: String(f.get('host')).trim(), english: !!f.get('english'), beginner: !!f.get('beginner'), buddyDeal: !!f.get('buddyDeal') };
+    const patch = { title: String(f.get('title')), type: f.get('type'), area: String(f.get('area')).trim(), date: String(f.get('date')), slots: String(f.get('slots')).split(',').map((s) => s.trim()).filter(Boolean), dur: String(f.get('dur')).trim(), price: Number(f.get('price')), host: String(f.get('host')).trim(), english: !!f.get('english'), beginner: !!f.get('beginner'), buddyDeal: !!f.get('buddyDeal') };
     act(id ? 'PATCH' : 'POST', id ? 'programs/' + id : 'programs', patch, '저장했습니다', (m) => { $('#pErr').textContent = m; $('#pErr').classList.remove('hide'); });
   };
 }

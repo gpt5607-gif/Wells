@@ -1,4 +1,4 @@
-// Programs for the API tests: id, title, type, area, day, slots, dur, price, host, english, beginner, buddyDeal.
+// Programs for the API tests: id, title, type, area, day (old column, unused), slots, dur, price, host, english, beginner, buddyDeal.
 export const PROGRAMS = [
   ['p1', 'Sunset Beach Yoga', 'Yoga', 'Banpo', 0, ['16:00', '17:30'], '60 min', 25000, 'Jiwoo', true, true, true],
   ['p2', 'Morning Run & Coffee', 'Run', 'Seongsu', 1, ['08:00'], '5 km', 25000, 'Daniel', true, true, false],

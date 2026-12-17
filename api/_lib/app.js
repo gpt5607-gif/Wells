@@ -90,7 +90,7 @@ async function login(req, res, body, kind) {
 }
 
 /* ---------------- shapes sent to the browser ---------------- */
-const publicProgram = (p) => ({ id: p.id, title: p.title, type: p.type, area: p.area, day: p.day, slots: p.slots, dur: p.dur, price: p.price, host: p.host, english: p.english, beginner: p.beginner, buddyDeal: p.buddy_deal, hidden: p.hidden, custom: p.custom });
+const publicProgram = (p) => ({ id: p.id, title: p.title, type: p.type, area: p.area, date: p.on_date, slots: p.slots, dur: p.dur, price: p.price, host: p.host, english: p.english, beginner: p.beginner, buddyDeal: p.buddy_deal, hidden: p.hidden, custom: p.custom });
 const booking = (b) => ({ id: b.id, programId: b.program_id, programTitle: b.program_title, area: b.area, slot: b.slot, when: b.when_label, amount: b.amount, firstTrial: b.first_trial, buddy: b.buddy, method: b.method, status: b.status, createdAt: b.created_at });
 async function me(u) {
   const rows = await query("select * from bookings where user_id = $1 and status in ('confirmed','attended') order by created_at", [u.id]);
@@ -112,25 +112,31 @@ async function limitMail(req, to) { await limit('mail-ip:' + ip(req), 40, 60); a
 const appUrl = () => (process.env.APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : 'http://localhost:5173')).replace(/\/$/, '');
 
 /* ---------------- pricing (mirrors the checkout screen) ---------------- */
-const WEEK = ['Sat 21', 'Sun 22', 'Mon 23', 'Tue 24', 'Wed 25', 'Thu 26', 'Fri 27']; // same as WEEK in app.html
 const TRIAL_PRICE = 15000;
 function priceOf(program, first, buddy) {
   const base = first ? Math.min(TRIAL_PRICE, program.price) : program.price;
   return base - (buddy && program.buddy_deal ? Math.round(base * 0.1) : 0);
 }
 
+/* ---------------- class dates: Seoul time, as text, so they sort and compare as strings ---------------- */
+const seoulNow = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' }); // 2026-12-17 17:30:00
+const validDate = (d) => /^20\d\d-\d\d-\d\d$/.test(d) && !isNaN(Date.parse(d)) && new Date(d).toISOString().startsWith(d); // no 30 Feb
+const dayLabel = (d) => { const x = new Date(d), f = (o) => x.toLocaleString('en-US', { ...o, timeZone: 'UTC' }); return `${f({ weekday: 'short' })} ${x.getUTCDate()} ${f({ month: 'short' })}`; }; // Sat 20 Dec
+
 /* ---------------- admin program form ---------------- */
 const TYPES = ['Yoga', 'Pilates', 'Run', 'Meditate', 'Hike', 'Massage', 'Barre', 'Fitness', 'Defense'];
-function programInput(b) {
+function programInput(b, oldDate) {
   const price = Number(b.price);
   const slots = Array.isArray(b.slots) ? [...new Set(b.slots.map((s) => str(s, 5)))].slice(0, 12) : [];
-  const title = str(b.title, 120), area = str(b.area, 60);
+  const title = str(b.title, 120), area = str(b.area, 60), date = str(b.date, 10);
   if (!title) fail(400, 'bad_title', 'Enter a title.');
   if (!TYPES.includes(b.type)) fail(400, 'bad_type', 'Pick a type.');
   if (!area) fail(400, 'bad_area', 'Enter an area.');
   if (!Number.isInteger(price) || price < 0 || price > 10000000) fail(400, 'bad_price', 'Check the price.');
   if (!slots.length || !slots.every((s) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s))) fail(400, 'bad_slots', 'Times must look like 19:00.');
-  return [title, b.type, area, slots, str(b.dur, 40), price, str(b.host, 80), !!b.english, !!b.beginner, !!b.buddyDeal];
+  if (!validDate(date)) fail(400, 'bad_date', 'Pick a date.');
+  if (date !== oldDate && date < seoulNow().slice(0, 10)) fail(400, 'past_date', 'This date has passed.');
+  return [title, b.type, area, slots.sort(), str(b.dur, 40), price, str(b.host, 80), !!b.english, !!b.beginner, !!b.buddyDeal, date];
 }
 const isUnique = (e) => !!e && e.code === '23505';
 
@@ -246,7 +252,10 @@ const ROUTES = {
         await q('select 1 from users where id = $1 for update', [u.id]); // one trial price per person, even with parallel requests
         const [p] = await q('select * from programs where id = $1 and not hidden for share', [str(b.programId, 60)]);
         if (!p) fail(404, 'no_program', 'This program is no longer available.');
+        if (!p.on_date) fail(409, 'no_date', 'The date is not set yet. Please check back soon.');
+        if (b.date !== p.on_date) fail(409, 'date_changed', 'The date changed. Please check it and try again.');
         if (!p.slots.includes(slot)) fail(409, 'no_slot', 'This time is no longer available.');
+        if (p.on_date + ' ' + slot <= seoulNow()) fail(409, 'started', 'This class has already started.');
         const active = await q("select program_id from bookings where user_id = $1 and status in ('confirmed','attended')", [u.id]);
         if (active.some((x) => x.program_id === p.id)) fail(409, 'already_booked', 'You already booked this program.');
         const first = active.length === 0, amount = priceOf(p, first, buddy);
@@ -254,7 +263,7 @@ const ROUTES = {
         const [row] = await q(
           `insert into bookings (user_id, program_id, program_title, area, slot, when_label, amount, first_trial, buddy, method)
            values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning *`,
-          [u.id, p.id, p.title, p.area, slot, WEEK[p.day] + ' Nov · ' + slot, amount, first, buddy, b.method]);
+          [u.id, p.id, p.title, p.area, slot, dayLabel(p.on_date) + ' · ' + slot, amount, first, buddy, b.method]);
         return { booking: booking(row) };
       });
     } catch (e) { if (isUnique(e)) fail(409, 'already_booked', 'You already booked this program.'); throw e; }
@@ -301,16 +310,29 @@ const ROUTES = {
   'POST admin/programs': async (req, res, b) => {
     await need(req, 'admin');
     const [row] = await query(
-      `insert into programs (id,title,type,area,slots,dur,price,host,english,beginner,buddy_deal,custom)
-       values ('c_' || replace(gen_random_uuid()::text,'-',''),$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,true) returning *`, programInput(b));
+      `insert into programs (id,title,type,area,slots,dur,price,host,english,beginner,buddy_deal,on_date,custom)
+       values ('c_' || replace(gen_random_uuid()::text,'-',''),$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,true) returning *`, programInput(b));
     return { program: publicProgram(row) };
   },
   'PATCH admin/programs/:id': async (req, res, b, id) => {
     await need(req, 'admin');
-    const rows = typeof b.hidden === 'boolean'
-      ? await query('update programs set hidden = $2 where id = $1 returning *', [id, b.hidden])
-      : await query('update programs set title=$2,type=$3,area=$4,slots=$5,dur=$6,price=$7,host=$8,english=$9,beginner=$10,buddy_deal=$11 where id = $1 returning *', [id, ...programInput(b)]);
-    return rows.length ? { program: publicProgram(rows[0]) } : fail(404, 'not_found', 'Not found.');
+    if (typeof b.hidden === 'boolean') {
+      const [row] = await query('update programs set hidden = $2 where id = $1 returning *', [id, b.hidden]);
+      return row ? { program: publicProgram(row) } : fail(404, 'not_found', 'Not found.');
+    }
+    return tx(async (q) => {
+      const [old] = await q('select * from programs where id = $1 for update', [id]);
+      if (!old) fail(404, 'not_found', 'Not found.');
+      const input = programInput(b, old.on_date), date = input.at(-1);
+      if (date !== old.on_date) {
+        const booked = await q("select 1 from bookings where program_id = $1 and status in ('confirmed','attended') limit 1", [id]);
+        // A past class keeps its date: its bookings are history. The next class is a new program.
+        if (old.on_date && old.on_date < seoulNow().slice(0, 10) && booked.length) fail(409, 'class_over', 'This class is over. Add a new program for the next date.');
+        await q("update bookings set when_label = $2 || ' · ' || slot, updated_at = now() where program_id = $1 and status in ('confirmed','attended')", [id, dayLabel(date)]);
+      }
+      const [row] = await q('update programs set title=$2,type=$3,area=$4,slots=$5,dur=$6,price=$7,host=$8,english=$9,beginner=$10,buddy_deal=$11,on_date=$12 where id = $1 returning *', [id, ...input]);
+      return { program: publicProgram(row) };
+    });
   }
 };
 

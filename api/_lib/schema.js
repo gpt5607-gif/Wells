@@ -102,5 +102,7 @@ export const MIGRATIONS = [
     update bookings set status = 'cancelled', updated_at = now()
       where status in ('confirmed','attended') and program_id in (select id from programs where not custom);
     delete from programs where not custom;
-  `]
+  `],
+  // Class date in Seoul, as YYYY-MM-DD. Null = not set yet: listed, but not bookable. Replaces programs.day, which is no longer read.
+  ['program-date', `alter table programs add column on_date text check (on_date ~ '^\\d{4}-\\d{2}-\\d{2}$')`]
 ];

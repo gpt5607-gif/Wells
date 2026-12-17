@@ -24,9 +24,10 @@ Vercel auto-deploys every push to `main`.
 ## Server
 - `npm install`, `npm run dev` → http://localhost:5173 (data in `~/.wells-dev`, admin wellsadmin / wells-admin, codes shown on screen, reset links in the terminal). `npm test` runs the API tests.
 - Env vars: see `.env.example`. Production needs `DATABASE_URL`, `ADMIN_ID`, `ADMIN_PASSWORD`; tables and the first admin are created on the first request. Without `MAIL_USER` + `MAIL_APP_PASSWORD` (or `RESEND_API_KEY` + `MAIL_FROM`), sign-up is refused unless `DEMO_EMAIL_CODES=1`, and password reset is off.
-- The server sets prices; `priceOf()` in `api/_lib/app.js` and the checkout code in `app.html` must match, as must `WEEK` in both.
+- The server sets prices; `priceOf()` in `api/_lib/app.js` and the checkout code in `app.html` must match.
+- Class dates: `programs.on_date` (sent as `date`), Seoul time as `YYYY-MM-DD` text, set in /admin. One program = one date. No date yet → listed as "Date coming soon", not bookable; past → gone from the app. Changing the date moves its bookings; a past class with bookings cannot change date. `programs.day` is unused.
 - `SCHEMA` only runs on an empty database. Put later table changes in `MIGRATIONS` in `schema.js`; each runs once, on the next cold start.
-- Still demo: payment (no money moves), chat, feed, buddy matching, class dates (fixed to 21–27 Nov).
+- Still demo: payment (no money moves), chat, feed, buddy matching.
 
 ## Suggested next steps for deeper development
-Split app.html into a real project (e.g. Vite + React/TS), extract base64 images to files, add real payments, chat and class dates.
+Split app.html into a real project (e.g. Vite + React/TS), extract base64 images to files, add real payments and chat.
