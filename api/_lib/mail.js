@@ -1,14 +1,15 @@
 import nodemailer from 'nodemailer';
 
 const resend = () => !!(process.env.RESEND_API_KEY && process.env.MAIL_FROM);
-const gmail = () => !!(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
-export const mailReady = () => resend() || gmail();
+// Gmail or Naver mailbox. GMAIL_* are the older names of the same two settings.
+const mailbox = () => ({ user: (process.env.MAIL_USER || process.env.GMAIL_USER || '').trim(), pass: (process.env.MAIL_APP_PASSWORD || process.env.GMAIL_APP_PASSWORD || '').replace(/\s/g, '') });
+export const mailReady = () => resend() || !!(mailbox().user && mailbox().pass);
 
 export async function sendMail(to, subject, text) {
   if (!resend()) {
-    const user = process.env.GMAIL_USER.trim();
-    const pass = process.env.GMAIL_APP_PASSWORD.replace(/\s/g, ''); // Google shows it in groups of four
-    const smtp = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user, pass }, connectionTimeout: 10000, socketTimeout: 10000 });
+    const { user, pass } = mailbox();
+    const host = /@naver\.com$/i.test(user) ? 'smtp.naver.com' : 'smtp.gmail.com';
+    const smtp = nodemailer.createTransport({ host, port: 465, secure: true, auth: { user, pass }, connectionTimeout: 10000, socketTimeout: 10000 });
     await smtp.sendMail({ from: { name: 'WELLS', address: user }, to: { name: '', address: to }, subject, text });
     return;
   }

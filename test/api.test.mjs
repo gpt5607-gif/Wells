@@ -6,7 +6,7 @@ import { handle } from '../api/_lib/app.js';
 import { useDriver, query } from '../api/_lib/db.js';
 import { localDriver } from '../scripts/local-db.mjs';
 
-for (const k of ['GMAIL_USER', 'GMAIL_APP_PASSWORD', 'RESEND_API_KEY', 'MAIL_FROM', 'DEMO_EMAIL_CODES', 'VERCEL', 'APP_URL']) delete process.env[k];
+for (const k of ['MAIL_USER', 'MAIL_APP_PASSWORD', 'GMAIL_USER', 'GMAIL_APP_PASSWORD', 'RESEND_API_KEY', 'MAIL_FROM', 'DEMO_EMAIL_CODES', 'VERCEL', 'APP_URL']) delete process.env[k];
 process.env.WELLS_LOCAL = '1';
 delete process.env.ADMIN_EMAIL;
 process.env.ADMIN_ID = 'WellsAdmin';
