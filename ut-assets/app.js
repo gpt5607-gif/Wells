@@ -1,7 +1,7 @@
 // The Wells app as participants see it in a usability test. No server: everything lives in S and is gone on reload.
 import { T, LANGS, LANG_NAMES, PEOPLE, AREAS, MOODS, TIMES, CLASSES, TYPES, BRING, PRICE, TRIAL, priceOf } from './data.js';
 
-const IMG = '/ut-assets/img/';
+const BASE = new URL('.', import.meta.url).href, IMG = BASE + 'img/';
 const LOCALE = { en: 'en-US', zh: 'zh-CN', vi: 'vi-VN', ko: 'ko-KR' };
 const root = document.getElementById('app');
 const listeners = [];
@@ -68,7 +68,7 @@ const area = (c) => c.area.slice(2);
 
 /* ---------------- screens ---------------- */
 const SCREENS = {
-  intro: () => `<main class="intro"><img class="intro-img" src="${IMG}intro.jpg" alt=""><img class="intro-logo" src="/ut-assets/logo.svg" alt="wells"><div class="intro-b"><h1>${t('intro_h')}</h1><p>${t('intro_p')}</p>${btn('start', '', 'cta', t('intro_cta'))}${btn('browse', '', 'text', t('intro_browse'))}</div></main>`,
+  intro: () => `<main class="intro"><img class="intro-img" src="${IMG}intro.jpg" alt=""><img class="intro-logo" src="${BASE}logo.svg" alt="wells"><div class="intro-b"><h1>${t('intro_h')}</h1><p>${t('intro_p')}</p>${btn('start', '', 'cta', t('intro_cta'))}${btn('browse', '', 'text', t('intro_browse'))}</div></main>`,
 
   quiz: () => {
     const Q = [['mood', MOODS, 'm_'], ['time', TIMES, 't_'], ['area', AREAS, 'o_']][S.q], [k, opts, pre] = Q;
@@ -109,7 +109,7 @@ const SCREENS = {
     else if (S.rated) hero = afterCard();
     else if (nxt) { const c = cls(nxt.cid), k = contact(nxt); hero = `<section class="next"><h2>${t('home_next')}</h2><button type="button" class="next-c" data-a="plan" data-v="${nxt.id}"><img src="${IMG}${c.id}.jpg" alt=""><span class="next-t"><span class="pill lime">${inDays(nxt.date)}</span><b>${t('c_' + c.id)}</b><span>${when(c, nxt.date)} · ${t(c.area)}</span></span></button><div class="two">${btn('plan', nxt.id, 'ghost', t('plan_view'))}${btn('chat', k, 'dark', t('msg_p', { p: personName(k) }))}</div></section>`; }
     const soon = CLASSES.filter((c) => !booked(c.id)).sort((a, b) => nextDate(a) - nextDate(b)).slice(0, 3);
-    return tabbed(`<header class="hd"><img src="/ut-assets/logo.svg" alt="wells"></header><h1 class="hello">${S.name ? t('home_hi', { n: S.name }) : t('home_hi0')}</h1>${hero}
+    return tabbed(`<header class="hd"><img src="${BASE}logo.svg" alt="wells"></header><h1 class="hello">${S.name ? t('home_hi', { n: S.name }) : t('home_hi0')}</h1>${hero}
       ${btn('start', 'home', 'matchcta' + (hero ? ' quiet' : ''), `<span><b>${t('home_match_h')}</b><small>${t('home_match_p')}</small></span>${icon('next', 22)}`)}
       <section><div class="sec"><h2>${t('home_soon')}</h2>${btn('tab', 'explore', 'text small', t('see_all'))}</div>${soon.map((c) => row(c)).join('')}</section>`);
   },

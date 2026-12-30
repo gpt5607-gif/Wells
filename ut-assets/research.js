@@ -181,20 +181,29 @@ function results() {
     <h2>첫 화면을 보고 이해한 내용</h2><ul class="qs">${quotes((s) => s.tasks.find((r) => r.id === 't1')?.answer)}</ul>
     <h2>친구에게 설명한다면</h2><ul class="qs">${quotes((s) => s.end?.friend)}</ul><h2>막히거나 망설인 곳</h2><ul class="qs">${quotes((s) => s.end?.bad)}</ul>
     <h2>참가자별 기록</h2>${l.map((s) => `<details><summary>${esc(s.pid)} · ${LANG_NAMES[s.lang]} · ${esc(s.at.slice(0, 10))}${s.end ? '' : ' · 중간에 멈춤'}</summary>${s.tasks.map((r) => { const d = TASKS.find((q) => q.id === r.id); return `<p><b>${d.ko}</b> ${sec(r.ms)}${d.ok ? (r.okAt != null ? ' · 성공' : ' · 실패') : ''}${r.said === 'yes' && r.okAt == null ? ' (본인은 했다고 생각함)' : ''}${r.seq ? ` · ${r.seq}점` : ''}<br><small>${taps(r).map((e) => esc(tapName(e.label))).join(' → ') || '누른 곳 없음'}</small></p>`; }).join('')}<button type="button" class="r-del" data-del="${s.id}">${esc(s.pid)} 기록 삭제</button></details>`).join('')}
-    <button type="button" class="r-cta" id="csv">엑셀용 CSV 받기</button>` : '<p>아직 결과가 없어요. 테스트를 한 번 진행하거나, 참가자가 보내준 결과를 아래에 붙여넣으세요.</p>'}
+    ${EMBED ? '' : '<button type="button" class="r-cta" id="csv">엑셀용 CSV 받기</button>'}<button type="button" class="${EMBED ? 'r-cta' : 'r-sec'}" id="tsv">표로 복사하기</button><p id="tsvm" role="status"></p><textarea id="tsvt" rows="4" readonly hidden></textarea>` : '<p>아직 결과가 없어요. 테스트를 한 번 진행하거나, 참가자가 보내준 결과를 아래에 붙여넣으세요.</p>'}
     <h2>다른 휴대폰의 결과 합치기</h2><textarea id="imp" rows="3" placeholder="WELLS-UT:로 시작하는 글자를 붙여넣으세요"></textarea><p id="impm" role="status"></p><button type="button" class="r-sec" id="add">결과 추가</button><button type="button" class="r-sec" id="ret">처음 화면으로</button>`);
   box.classList.add('res');
   const leave = (fn) => () => { box.classList.remove('res'); fn(); };
   on('#ret', leave(setup)); on('#csv', csv);
+  on('#tsv', async () => { const m = document.getElementById('tsvm'), text = table().map((r) => r.map((v) => plain(v).replace(/\s+/g, ' ')).join('\t')).join('\n');
+    try { await navigator.clipboard.writeText(text); m.textContent = '복사했어요. 엑셀이나 구글 시트에 붙여넣으세요.'; }
+    catch { const e = document.getElementById('tsvt'); e.hidden = false; e.value = text; e.select(); m.textContent = '아래 글자를 직접 복사해 주세요.'; } });
   on('#add', () => { try { const s = clean(decode(document.getElementById('imp').value)); store(load().filter((o) => o.id !== s.id).concat(s)); results(); } catch { document.getElementById('impm').textContent = '결과를 읽지 못했어요. 글자가 처음부터 끝까지 복사됐는지 확인해 주세요.'; } });
   on('[data-del]', (b) => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '한 번 더 누르면 삭제돼요'; return; } store(load().filter((s) => s.id !== b.dataset.del)); results(); });
 }
-function csv() {
+const EMBED = self !== top; // shown inside another page, where downloads are blocked
+/* A leading = + - @ would run as a formula in a spreadsheet. */
+const plain = (v) => (/^[=+\-@\t\r]/.test(String(v)) ? "'" + v : String(v));
+function table() {
   const head = ['참가자', '언어', '날짜', ...TASKS.flatMap((d) => [`${d.ko} 성공`, `${d.ko} 성공까지(초)`, `${d.ko} 전체 시간(초)`, `${d.ko} 쉬움(7)`, `${d.ko} 탭 수`, `${d.ko} 빈 곳 탭`, `${d.ko} 첫 탭`]), '같이 갈 사람 선택', '다시 예약', ...LIKERT.map((k) => LIKERT_KO[k]), '하나만 남긴다면', '첫 화면 이해', '친구에게 설명', '막힌 곳'];
   const rows = load().map((s) => { const g = (id) => s.tasks.find((r) => r.id === id), bk = g('t2')?.events.find((e) => e.type === 'booked'), yn = (v) => (v ? 'O' : 'X');
     return [s.pid, LANG_NAMES[s.lang], s.at.slice(0, 10), ...TASKS.flatMap((d) => { const r = g(d.id); return r ? [d.ok ? yn(r.okAt != null) : '', r.okAt == null ? '' : Math.round(r.okAt / 1000), Math.round(r.ms / 1000), r.seq ?? '', taps(r).length, r.events.filter((e) => e.type === 'miss').length, taps(r)[0] ? tapName(taps(r)[0].label) : ''] : Array(7).fill(''); }), bk ? yn(bk.data?.buddy) : '', g('t5') ? yn(g('t5').events.some((e) => e.type === 'booked')) : '', ...LIKERT.map((k) => s.end?.[k] ?? ''), s.end?.miss ? X[s.end.miss][3] : '', g('t1')?.answer || '', s.end?.friend || '', s.end?.bad || '']; });
-  const cell = (v) => { v = String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + [head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = 'wells-ut-results.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  return [head, ...rows];
+}
+function csv() {
+  const cell = (v) => '"' + plain(v).replace(/"/g, '""') + '"';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + table().map((r) => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = 'wells-ut-results.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
 /* /ut = setup · /ut?free = just the app · /ut?p=P03&lang=zh = start straight away (remote test link) */
