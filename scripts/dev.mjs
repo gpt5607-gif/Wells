@@ -20,7 +20,7 @@ if (!process.env.DATABASE_URL) {
   console.log('Local database: ' + dir);
 }
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 const port = Number(process.env.PORT || 5173);
 http.createServer(async (req, res) => {
   if (req.url.startsWith('/api/')) return handle(req, res);
