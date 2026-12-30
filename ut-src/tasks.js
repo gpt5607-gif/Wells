@@ -16,7 +16,7 @@ const X = {
   begin: ['Start', '开始', 'Bắt đầu', '시작하기'], next: ['Next', '下一步', 'Tiếp', '다음'],
   task: ['Task {n} of 7', '任务 {n}/7', 'Nhiệm vụ {n}/7', '과제 {n}/7'], show: ['Read again', '再看一遍', 'Đọc lại', '과제 다시 보기'], done: ['I’m done', '我完成了', 'Mình xong rồi', '다 했어요'], goon: ['Keep going', '继续', 'Làm tiếp', '계속하기'],
   t1: ['You have just opened a new app. Look through the first screens until you get an idea of what it is. Then press “I’m done” at the top.', '你刚打开一个新应用。请翻看开头的几个画面，直到大概了解它是什么。然后按上方的“我完成了”。', 'Bạn vừa mở một ứng dụng mới. Hãy xem các màn hình đầu tiên cho đến khi hiểu đó là ứng dụng gì. Sau đó bấm “Mình xong rồi” ở trên.', '새로운 앱을 처음 열었어요. 어떤 앱인지 감이 올 때까지 첫 화면들을 넘겨 보세요. 다 봤으면 위의 “다 했어요”를 눌러 주세요.'],
-  t2: ['Sign up and get to the home screen. You can make up the email and password. Nothing is sent.', '请注册并进入主页。邮箱和密码可以随便编，不会真的发送。', 'Hãy đăng ký và vào màn hình chính. Email và mật khẩu có thể tự nghĩ ra, không có gì được gửi đi.', '가입하고 홈 화면까지 가 보세요. 이메일과 비밀번호는 지어내도 돼요. 실제로 전송되지 않아요.'],
+  t2: ['Get to the home screen. You can sign up or log in. If you log in, the email and password are already filled in.', '请进入主页。可以注册，也可以直接登录。登录时邮箱和密码已经填好。', 'Hãy vào màn hình chính. Bạn có thể đăng ký hoặc đăng nhập. Nếu đăng nhập, email và mật khẩu đã được điền sẵn.', '홈 화면까지 가 보세요. 가입해도 되고, 가입 없이 로그인만 해도 돼요. 로그인 정보는 미리 채워져 있어요.'],
   t3: ['You want to sign up for a wellness program this week, just for yourself. Use the app to make a plan.', '这周你想为自己报名一个健康课程。请用这个应用定下计划。', 'Tuần này bạn muốn đăng ký một chương trình wellness cho chính mình. Hãy dùng ứng dụng để lên kế hoạch.', '이번 주에 나를 위해 어떤 웰니스 프로그램을 신청해보려고 해요. 앱으로 계획을 잡아 보세요.'],
   t4: ['You want to make a friend. Add one in the app.', '你想交朋友。请在应用里添加一位好友。', 'Bạn muốn kết bạn. Hãy thêm một người bạn trong ứng dụng.', '친구를 만들고 싶어요. 앱에서 친구를 추가해 보세요.'],
   t5: ['It is the day of your class and your train is delayed. Let the people you are going with know.', '到了上课那天，地铁晚点了。请告诉和你一起上课的人。', 'Đến ngày học, tàu của bạn bị trễ. Hãy báo cho những người đi cùng.', '클래스 가는 날인데 지하철이 늦어지고 있어요. 같이 가는 사람들에게 알려 주세요.'],
@@ -44,8 +44,8 @@ const x = (k, v = {}) => esc((X[k][LANGS.indexOf(lang)] || X[k][0]).replace(/\{(
 
 /* Success is judged by what happened in the app, not by what the participant says. */
 const TASKS = [
-  { id: 't1', ko: '첫인상', q: 'q_what', setup: () => UT.fresh('splash'), ok: null },
-  { id: 't2', ko: '가입하고 홈까지', setup: () => UT.fresh('intro'), ok: (e) => e.type === 'joined' },
+  { id: 't1', ko: '첫인상', q: 'q_what', setup: () => UT.fresh('splash', lang), ok: null },
+  { id: 't2', ko: '홈까지 가기', setup: () => UT.fresh('intro', lang), ok: (e) => e.type === 'joined' },
   { id: 't3', ko: '프로그램 찾아 예약', setup: () => UT.home(lang), ok: (e) => e.type === 'booked' },
   { id: 't4', ko: '친구 추가', setup: () => UT.home(lang), ok: (e) => e.type === 'friend' },
   { id: 't5', ko: '늦는다고 알리기', setup: () => { UT.ensureBooking(); UT.home(lang); }, ok: (e) => e.type === 'chat' && e.label === 'circle' },
@@ -84,7 +84,7 @@ function setup() {
     <p class="r-note">기록은 이 브라우저에만 저장돼요. 운영 앱의 회원과 예약에는 영향이 없어요.</p>`);
   on('[data-l]', (e) => { lang = e.dataset.l; box.querySelectorAll('[data-l]').forEach((b) => b.setAttribute('aria-checked', b === e)); });
   on('#go', () => begin(document.getElementById('pid').value.trim() || 'P'));
-  on('#free', () => { UT.fresh('splash'); hide(); });
+  on('#free', () => { UT.fresh('splash', lang); hide(); });
   on('#try', () => practice(setup));
   on('#res', results);
 }
@@ -99,7 +99,7 @@ function intro(i) {
   const def = TASKS[i];
   overlay(`<p class="r-n">${x('task', { n: i + 1 })}</p><h2>${x(def.id)}</h2><button type="button" class="r-cta" id="go">${x('begin')}</button>`);
   on('#go', () => {
-    if (ses.practice) UT.fresh('intro');
+    if (ses.practice) UT.fresh('intro', lang);
     def.setup();
     cur = { i, def, rec: { id: def.id, lang, events: [], okAt: null }, snap: UT.snapshot(), t0: Date.now() };
     cur.rec.events.push({ t: 0, type: 'screen', label: UT.where() });
@@ -197,11 +197,11 @@ function replay(s, from, leave) {
   /* Buttons belong to one drawing of the screen, so let the app draw before the next tap. */
   const drawn = async () => { await sleep(5); for (let n = 0; n < 2; n++) await new Promise((r) => { requestAnimationFrame(r); setTimeout(r, 100); }); };
   const open = (r) => { lang = r.lang || s.lang; def(r).setup(); snap = UT.snapshot(); };
-  const quit = () => { run++; UT.setFast(false); bar.hidden = true; bar.classList.remove('play'); lang = mine; UT.fresh('intro'); leave(); };
+  const quit = () => { run++; UT.setFast(false); bar.hidden = true; bar.classList.remove('play'); lang = mine; UT.fresh('intro', lang); leave(); };
   /* Earlier tasks run at full speed, so the app is in the state the participant saw. */
   async function jump(n) {
     const me = ++run; k = Math.max(0, Math.min(n, s.tasks.length - 1)); i = 0; busy = true; says(k ? '앞 과제를 빠르게 넘기는 중' : '시작'); draw();
-    UT.fresh('intro'); UT.setFast(true);
+    UT.fresh('intro', lang); UT.setFast(true);
     for (let j = 0; j < k; j++) { open(s.tasks[j]); await drawn(); for (const e of s.tasks[j].events) { await act(e); if (me !== run) return; } }
     UT.setFast(false); await drawn(); if (me !== run) return;
     open(rec()); busy = false; says('시작'); if (!paused) play();
@@ -299,7 +299,7 @@ function csv() {
 /* /ut = setup · /ut?free = just the app · /ut?p=P03&lang=zh = start straight away (remote test link) */
 const qs = new URLSearchParams(location.search);
 if (LANGS.includes(qs.get('lang'))) lang = qs.get('lang');
-if (qs.has('free')) hide(); else if (qs.get('p')) begin(qs.get('p').slice(0, 12)); else setup();
+if (qs.has('free')) { UT.fresh('splash', lang); hide(); } else if (qs.get('p')) begin(qs.get('p').slice(0, 12)); else setup();
 
 /* The keyboard: keep the message field above it (iPhones cover the page instead of making it smaller). */
 const vv = window.visualViewport;

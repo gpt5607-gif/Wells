@@ -71,6 +71,69 @@ const UT = (() => {
     'You’ll get a reminder the day before.': ['前一天会收到提醒。', 'Bạn sẽ được nhắc trước một ngày.', '하루 전에 알림을 보내드려요.'],
     'now': ['刚刚', 'vừa xong', '방금'], 'Me': ['我的', 'Tôi', '마이']
   };
+  /* The sign-up screens are English only in the app, which asks for the language after them. Here the language is known from the start. */
+  Object.assign(TEXT, {
+    'Your wellness life': ['你的健康生活', 'Cuộc sống wellness của bạn', '서울에서 시작하는'],
+    'in Seoul starts here': ['从首尔开始', 'bắt đầu tại Seoul', '나의 웰니스 라이프'],
+    'Sign up': ['注册', 'Đăng ký', '가입하기'],
+    'Log in': ['登录', 'Đăng nhập', '로그인'],
+    'Use your university email to get the student price.': ['使用学校邮箱可享学生价。', 'Dùng email trường để được giá sinh viên.', '학교 이메일을 쓰면 학생 가격으로 이용할 수 있어요.'],
+    'Email': ['邮箱', 'Email', '이메일'],
+    'Password': ['密码', 'Mật khẩu', '비밀번호'],
+    '8+ characters': ['至少8位', 'Từ 8 ký tự', '8자 이상'],
+    'Letters & numbers': ['包含字母和数字', 'Có chữ và số', '영문과 숫자 포함'],
+    '✓ 8+ characters': ['✓ 至少8位', '✓ Từ 8 ký tự', '✓ 8자 이상'],
+    '✓ Letters & numbers': ['✓ 包含字母和数字', '✓ Có chữ và số', '✓ 영문과 숫자 포함'],
+    'Already have an account?': ['已有账号？', 'Đã có tài khoản?', '이미 계정이 있나요?'],
+    'Enter a valid email address.': ['请输入正确的邮箱地址。', 'Hãy nhập email hợp lệ.', '이메일 주소를 확인해 주세요.'],
+    'Password needs 8+ characters with letters and numbers.': ['密码至少8位，并包含字母和数字。', 'Mật khẩu cần ít nhất 8 ký tự, có chữ và số.', '비밀번호는 영문과 숫자를 포함해 8자 이상이어야 해요.'],
+    'Tell us about you': ['介绍一下你自己', 'Giới thiệu về bạn', '나를 소개해 주세요'],
+    'Your circle sees your first name and school only.': ['圈子里的人只能看到你的名字和学校。', 'Nhóm của bạn chỉ thấy tên và trường của bạn.', '서클 사람들에게는 이름과 학교만 보여요.'],
+    'First name': ['名字', 'Tên', '이름'],
+    'University': ['大学', 'Trường đại học', '대학교'],
+    'Kookmin': ['国民大学', 'Kookmin', '국민대'],
+    'Yonsei': ['延世大学', 'Yonsei', '연세대'],
+    'Korea Univ.': ['高丽大学', 'Korea Univ.', '고려대'],
+    'SNU': ['首尔大学', 'SNU', '서울대'],
+    'Hongik': ['弘益大学', 'Hongik', '홍익대'],
+    'Sogang': ['西江大学', 'Sogang', '서강대'],
+    'Where are you from?': ['你来自哪里？', 'Bạn đến từ đâu?', '어느 나라에서 왔나요?'],
+    'Enter your first name.': ['请输入名字。', 'Hãy nhập tên của bạn.', '이름을 입력해 주세요.'],
+    'Pick your university.': ['请选择大学。', 'Hãy chọn trường của bạn.', '대학교를 골라 주세요.'],
+    'Pick where you’re from.': ['请选择你来自哪里。', 'Hãy chọn nơi bạn đến từ.', '어느 나라에서 왔는지 골라 주세요.'],
+    'Almost done': ['马上就好', 'Sắp xong rồi', '거의 다 됐어요'],
+    'Please review and agree to continue.': ['请阅读并同意后继续。', 'Hãy đọc và đồng ý để tiếp tục.', '약관을 확인하고 동의해 주세요.'],
+    'Agree to all': ['全部同意', 'Đồng ý tất cả', '모두 동의'],
+    '[Required] Terms of Service': ['[必选] 服务条款', '[Bắt buộc] Điều khoản dịch vụ', '[필수] 이용약관'],
+    '[Required] Privacy Policy': ['[必选] 隐私政策', '[Bắt buộc] Chính sách bảo mật', '[필수] 개인정보 처리방침'],
+    '[Required] I am 14 or older': ['[必选] 我已满14岁', '[Bắt buộc] Tôi từ 14 tuổi trở lên', '[필수] 만 14세 이상이에요'],
+    '[Optional] News & offers': ['[可选] 资讯与优惠', '[Tùy chọn] Tin tức và ưu đãi', '[선택] 소식과 혜택 받기'],
+    'Create account': ['创建账号', 'Tạo tài khoản', '계정 만들기'],
+    'Please agree to the required terms.': ['请同意必选条款。', 'Hãy đồng ý với các điều khoản bắt buộc.', '필수 약관에 동의해 주세요.'],
+    'Check your email': ['查看你的邮箱', 'Kiểm tra email', '이메일을 확인해 주세요'],
+    'We sent a 6-digit code to': ['6位验证码已发送至', 'Đã gửi mã 6 số tới', '6자리 코드를 보낸 주소:'],
+    'Demo build': ['测试版', 'Bản thử', '테스트용'],
+    'use code': ['请输入验证码', 'nhập mã', '코드'],
+    'Resend code': ['重新发送', 'Gửi lại mã', '코드 다시 받기'],
+    'Code sent again ✓': ['已重新发送 ✓', 'Đã gửi lại mã ✓', '다시 보냈어요 ✓'],
+    'Verify & continue': ['验证并继续', 'Xác nhận và tiếp tục', '확인하고 계속하기'],
+    'Enter the 6-digit code.': ['请输入6位验证码。', 'Hãy nhập mã 6 số.', '6자리 코드를 입력해 주세요.'],
+    'That code is not right. Please check it and try again.': ['验证码不正确，请检查后重试。', 'Mã chưa đúng. Hãy kiểm tra và thử lại.', '코드가 맞지 않아요. 확인하고 다시 입력해 주세요.'],
+    'Log in to see your bookings and circles.': ['登录后查看预约和圈子。', 'Đăng nhập để xem lịch đặt và nhóm của bạn.', '로그인하면 예약과 서클을 볼 수 있어요.'],
+    'Forgot password?': ['忘记密码？', 'Quên mật khẩu?', '비밀번호를 잊었나요?'],
+    'New to wells?': ['第一次使用 wells？', 'Mới dùng wells?', 'wells가 처음인가요?'],
+    'Enter your email and password.': ['请输入邮箱和密码。', 'Hãy nhập email và mật khẩu.', '이메일과 비밀번호를 입력해 주세요.'],
+    'Reset password': ['重置密码', 'Đặt lại mật khẩu', '비밀번호 재설정'],
+    'Enter your email and we’ll send you a reset link.': ['输入邮箱，我们会发送重置链接。', 'Nhập email để nhận liên kết đặt lại.', '이메일을 입력하면 재설정 링크를 보내드려요.'],
+    'Send reset link': ['发送重置链接', 'Gửi liên kết', '재설정 링크 받기'],
+    '✓ Reset link sent. Check your inbox.': ['✓ 链接已发送，请查看邮箱。', '✓ Đã gửi liên kết. Hãy kiểm tra hộp thư.', '✓ 링크를 보냈어요. 메일함을 확인해 주세요.'],
+    'Back to log in': ['返回登录', 'Quay lại đăng nhập', '로그인으로 돌아가기'],
+    'Log out': ['退出登录', 'Đăng xuất', '로그아웃'],
+    'KR + EN': ['韩语+英语', 'Hàn + Anh', '한국어 + 영어'],
+    'Korean, with English cue cards': ['韩语授课，配英语提示卡', 'Tiếng Hàn, có thẻ gợi ý tiếng Anh', '한국어 수업, 영어 안내 카드 있음'],
+    'Better with some experience': ['有些经验更好', 'Nên có chút kinh nghiệm', '경험이 조금 있으면 좋아요'],
+  });
+  const HINTS = { '8+ characters, letters & numbers': ['至少8位，包含字母和数字', 'Từ 8 ký tự, có chữ và số', '영문과 숫자 포함 8자 이상'], 'e.g. Maya': ['例：Maya', 'VD: Maya', '예: 마야'], 'Your password': ['你的密码', 'Mật khẩu của bạn', '비밀번호'] };
   const RULES = [
     [/^(\d+) people booked$/, ['已有$1人预约', '$1 người đã đặt', '$1명이 예약했어요']], [/^(.+), (.+) and (\d+) more$/, ['$1、$2等，还有$3人', '$1, $2 và $3 người nữa', '$1, $2님 외 $3명']], [/^(\d+) people and the host$/, ['$1人和主办人', '$1 người và host', '$1명과 호스트']],
     [/^(\d+) replies$/, ['$1 条回复', '$1 trả lời', '답글 $1개']], [/^(\d+)h$/, ['$1小时前', '$1 giờ trước', '$1시간 전']], [/^(\d+)d$/, ['$1天前', '$1 ngày trước', '$1일 전']],
@@ -80,14 +143,15 @@ const UT = (() => {
   PROGRAMS.forEach(({ meetPoint: m }) => { const t = TEXT[m]; TEXT['We meet at ' + m + '.'] = [`在${t[0]}集合。`, `Gặp nhau ở ${t[1]} nhé.`, `${t[2]}에서 만나요.`]; });
 
   /* ---- offline stand-in for the app's AUTH: same functions, everything in memory ---- */
-  let user = null, bookings = [], programs = {}, joined = false;
+  let user = null, bookings = [], programs = {}, joined = false, base = 'en'; /* base: the language picked for the participant, used until they pick one in the app */
+  const spoken = () => ({ lang: { [LANG[base]]: true } });
   PROGRAMS.forEach((p) => { programs[p.id] = p; });
   let pending = null;
   const auth = {
     ready: Promise.resolve(), session: () => !!user, overrides: () => programs, loadPrograms: async () => {}, emailTaken: async () => false,
     signup: async (d) => { pending = d; return { signupId: 'ut', demoCode: '123456' }; }, resend: async () => ({ demoCode: '123456' }),
-    verify: async (_, code) => { if (code !== '123456') throw new Error('That code is not right. Please check it and try again.'); user = { name: pending.name, email: pending.email, uni: pending.uni, nat: pending.nat }; bookings = []; joined = true; },
-    login: async (email) => { user = user || { name: 'Alex', email }; }, logout: async () => { user = null; bookings = []; }, forgot: async () => {}, reset: async () => {},
+    verify: async (_, code) => { if (code !== '123456') throw new Error('That code is not right. Please check it and try again.'); user = { name: pending.name, email: pending.email, uni: pending.uni, nat: pending.nat, prefs: comp.state.prefs }; bookings = []; joined = true; },
+    login: async (email) => { user = { ...guest(base), email }; joined = true; }, logout: async () => { user = null; bookings = []; }, forgot: async () => {}, reset: async () => {},
     save: async (patch) => { user = { ...(user || { name: 'Alex', email: '' }), ...patch }; if (patch.profile && patch.profile.name) user.name = patch.profile.name; },
     book: async (b) => { bookings.push(b); booked(b.programId); },
     restore: () => {
@@ -99,6 +163,7 @@ const UT = (() => {
   };
 
   /* ---- log ---- */
+  const guest = (lang) => ({ name: 'Alex', email: '', prefs: { lang: { [LANG[lang]]: true }, area: { Seongbuk: true }, act: { Yoga: true }, goal: {} } });
   const listeners = [];
   const emit = (type, label, data) => listeners.forEach((fn) => fn(type, label, data));
   const TYPED = { onEmail: (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), onPw: (v) => /^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(v), onCode: (v) => v.replace(/\D/g, '').length === 6 };
@@ -197,6 +262,8 @@ const UT = (() => {
       Object.assign(d.PEOPLE, PEOPLE); PROGRAMS.forEach((p) => { d.GOING[p.id] = p.going; });
       return d;
     };
+    const put = C.prototype.setState; /* logging out or signing up clears the choices, but not the language */
+    C.prototype.setState = function (u) { return put.call(this, u && 'prefs' in u && !u.prefs ? { ...u, prefs: spoken() } : u); };
     C.prototype.renderVals = function () {
       const real = this.state; /* the feed is your posts plus your friends' posts */
       this.state = { ...real, chatWith: null, buddyReq: real.friends || {}, posts: (real.posts || []).concat(POSTS.filter((p) => real.friends && real.friends[p.by])) };
@@ -204,7 +271,7 @@ const UT = (() => {
       return Object.assign(v, values(v, real), { showTabs: v.showTabs && !real.chatWith });
     };
   }
-  function start() { Object.assign(comp.state, FRESH()); }
+  function start() { Object.assign(comp.state, FRESH(), { prefs: spoken() }); }
   function rendered() {
     const w = where(comp.state); if (w !== seen) { seen = w; emit('screen', w); if (w === 'home' && joined) { joined = false; emit('joined', ''); } }
     const m = document.getElementById('room'); if (m) m.scrollTop = m.scrollHeight;
@@ -221,13 +288,13 @@ const UT = (() => {
     return [...ROOT.querySelectorAll(e.type === 'tap' ? '[data-h]' : '[data-t]')].find((el) => (e.type === 'tap' ? el.dataset.h === h && el.dataset.n === n : el.dataset.t === h));
   };
   return {
-    auth, wire, redraw, wait, start, rendered, emit, find, TEXT, RULES, LANG,
+    auth, wire, redraw, wait, start, rendered, emit, find, TEXT, HINTS, RULES, LANG,
     attach: (C) => { CLASS = C; attach(C); }, onEvent: (fn) => listeners.push(fn), setFast: (on) => { fast = on; }, where: () => where(comp.state),
     lang: () => Object.keys(LANG).find((k) => ((comp.state.prefs || {}).lang || {})[LANG[k]]) || null,
-    fresh(screen) { user = null; bookings = []; joined = false; make({ screen }); },
+    fresh(screen, lang) { base = lang || base; user = null; bookings = []; joined = false; make({ screen }); },
     /* Home, with an account made up for people who did not finish signing up. */
     home(lang) {
-      if (!user) user = { name: 'Alex', email: '', prefs: { lang: { [LANG[lang]]: true }, area: { Seongbuk: true }, act: { Yoga: true }, goal: {} } };
+      if (!user) user = guest(lang);
       if (!user.prefs && comp.state.prefs) user.prefs = comp.state.prefs; /* skipped the last questions */
       set({ ...auth.restore(), screen: 'home', stack: [], sheet: false, checkout: false, chatWith: null, composeOpen: false, showFilters: false, areaSheet: false, editingProfile: false, auth: {}, authErr: '', ran: false, loading: false, dq: '', type: 'All', view: 'list' });
     },

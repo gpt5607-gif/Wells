@@ -59,6 +59,9 @@ swap('padding: 10px 16px 28px', `padding: 10px 16px ${foot(12)}`);
 swap('bottom: 52px', `bottom: ${foot(52)}`); swap('right: 20px; bottom: 40px', `right: 20px; bottom: ${foot(40)}`);
 swap("left: ' + XY[l][0] + 'px", "left: ' + XY[l][0] / 3.5 + '%", 2);
 
+/* ---- logging in works without an account: the fields are filled in ---- */
+swap("goLogin: () => to('login', { auth: {} })", "goLogin: () => to('login', { auth: { email: 'test@wells.kr', pw: 'wells1234' } })");
+
 /* ---- buddies become circles and friends ---- */
 swap('Find a wellness buddy.\\nNever go alone.', 'Book a class,\\nmeet your circle.', 0);
 swap('Classes, buddies and circles made for international students.', 'Classes, circles and friends made for international students.', 0);
@@ -131,7 +134,7 @@ swap('comp=new Component({});render();', 'UT.attach(Component);comp=new Componen
 /* Swiping past the last slide goes to sign-up, like the arrow does. The tap after a swipe is dropped only if it is part of that swipe. */
 swap("comp.setState({screen:'prefs',prefStep:0})", "comp.setState({screen:'welcome'})");
 swap("if(Math.abs(dx)>40)ROOT.addEventListener('click',ev=>{ev.stopPropagation();ev.preventDefault();},{capture:true,once:true});", "if(Math.abs(dx)>40){UT.emit('tap','swipe|'+(dx<0?'next':'back'));const stop=ev=>{ev.stopPropagation();ev.preventDefault();};ROOT.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>ROOT.removeEventListener('click',stop,true),50);}");
-swap('\nfunction seg(t,li){', '\nObject.assign(T,UT.TEXT);RX.unshift(...UT.RULES);\nfunction seg(t,li){');
+swap('\nfunction seg(t,li){', '\nObject.assign(T,UT.TEXT);Object.assign(PH,UT.HINTS);RX.unshift(...UT.RULES);\nfunction seg(t,li){');
 swap('</body>', `<script>\n${inline(tasks)}</script>\n</body>`);
 
 for (const [, js] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(js); /* stops here if a change broke the code */
