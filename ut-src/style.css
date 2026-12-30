@@ -1,0 +1,46 @@
+/* The phone frame and the test layer. The app's own look comes from app.html and is not changed here. */
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;background:#EDEDEA}
+body{display:flex;align-items:center;justify-content:center;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+.phone{position:relative;width:390px;height:min(844px,100dvh);background:#fff;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;border-radius:44px;box-shadow:0 30px 80px -30px rgba(0,0,0,.35)}
+#root{position:relative;flex:1;min-height:0;overflow:hidden;background:#fff}
+.track,main:has(>.track){touch-action:pan-y}
+main.w-scroll>*,#root [style*="z-index: 30"]>*{flex-shrink:0}
+@media (max-width:480px){html,body{overflow:hidden;overscroll-behavior:none;background:#fff}body{display:block}.phone{width:100%;height:var(--kb,100dvh);border-radius:0;box-shadow:none}}
+html.kb{--sb:0px}html.kb .quick,html.kb .members{display:none!important}
+/* On a computer the frame shows the space a phone's status bar and home bar take. A real phone draws its own. */
+@media (min-width:481px) and (min-height:600px){:root{--st:44px;--sb:24px}
+.phone::before{content:"9:41";position:absolute;z-index:60;top:0;left:0;right:0;height:44px;box-sizing:border-box;padding:13px 34px 0;font:700 16px/20px "Pretendard Variable",Pretendard,sans-serif;color:#fff;mix-blend-mode:difference;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='14' fill='%23fff'%3E%3Crect y='8' width='3' height='5' rx='1'/%3E%3Crect x='5' y='5.500' width='3' height='7.500' rx='1'/%3E%3Crect x='10' y='3' width='3' height='10' rx='1'/%3E%3Crect x='15' width='3' height='13' rx='1'/%3E%3Crect x='25' y='1.500' width='22' height='11' rx='3.500' fill='none' stroke='%23fff'/%3E%3Crect x='27' y='3.500' width='18' height='7' rx='2'/%3E%3Crect x='48.500' y='5' width='2' height='4' rx='1'/%3E%3C/svg%3E") no-repeat right 28px top 16px}
+.phone::after{content:"";position:absolute;z-index:60;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:5px;background:#fff;mix-blend-mode:difference;pointer-events:none}
+.phone:has(#research.res){--st:0px}.phone:has(#research.res)::before,.phone:has(#research.res)::after{display:none}}
+
+/* test layer: plain and blue-grey, so nobody mistakes it for the app */
+#testbar,#research{font-family:"Pretendard Variable",Pretendard,"Noto Sans SC",system-ui,sans-serif;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+#testbar *,#research *{box-sizing:border-box}
+#testbar button,#research button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:left}
+#testbar :focus-visible,#research :focus-visible{outline:3px solid #2A6FB5;outline-offset:2px}#research [tabindex="-1"]:focus{outline:none}
+#testbar{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(6px + var(--st)) 10px 6px 16px;background:#26323F;color:#fff}
+/* The bar already keeps clear of the status bar, so the app below it does not have to. */
+#testbar:not([hidden])~#root{--st:0px}
+#testbar button{min-height:44px;font-size:14px}#tb-r{line-height:1.25!important}#tb-r b{display:block}#tb-r span{text-decoration:underline;text-underline-offset:2px;color:#C9D5E1}#testbar #tb-d{background:#fff;color:#26323F;font-weight:750;padding:0 16px;border-radius:12px}
+#testbar.play{flex-wrap:wrap;padding-bottom:10px}.pl-t{flex:1;min-width:0;line-height:1.3}.pl-t b{display:block;font-size:14px}.pl-t span{display:block;font-size:14px;color:#C9D5E1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#testbar #pl-x{padding:0 12px;font-weight:700}.pl-b{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;padding-right:6px}#testbar .pl-b button{background:#3B4958;border-radius:10px;text-align:center;font-weight:650}.pl-b button:disabled{opacity:.45;cursor:default}
+.tapped{outline:4px solid #2A6FB5!important;outline-offset:2px}
+#research{position:absolute;inset:0;z-index:50;background:#EEF2F6;color:#1B2530;overflow-y:auto}
+#research h1,#research h2,#research p,#research ul{margin:0;padding:0}#research ul{list-style:none}
+#research textarea,#research input{font:inherit;color:#111;border:1.5px solid #B4C0CC;border-radius:14px;padding:13px 14px;background:#fff;width:100%}#research ::placeholder{color:#5F6E7D}
+.r-in{min-height:100%;padding:calc(32px + var(--st)) 22px calc(28px + var(--sb));display:flex;flex-direction:column;justify-content:center;gap:14px}
+#research h1{font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.02em}#research h2{font-size:21px;line-height:1.35;font-weight:750;letter-spacing:-.02em}#research .r-in>h2:not(:first-child):not(.r-n+h2){margin-top:18px}
+.r-n{font-weight:700;color:#4A5B6C}.r-note{font-size:14px;color:#4A5B6C}
+.r-f{display:grid;gap:8px}.r-ch{display:grid;grid-template-columns:1fr 1fr;gap:8px}.r-ch.wide{grid-template-columns:1fr}
+#research .r-ch button,#research .r-sc button{min-height:50px;border-radius:12px;background:#fff;text-align:center;font-weight:650;padding:8px 12px}#research .r-ch [aria-checked=true],#research .r-ch [aria-pressed=true],#research .r-sc [aria-pressed=true]{background:#26323F;color:#fff}
+.r-sc{display:flex;gap:6px}#research .r-sc button{flex:1;padding:0}.r-ends{display:flex;justify-content:space-between;font-size:14px;color:#4A5B6C;margin-top:-6px}
+#research .r-cta,#research .r-sec{width:100%;min-height:54px;border-radius:14px;text-align:center;font-weight:750}#research .r-cta{background:#26323F;color:#fff;margin-top:10px}#research .r-cta:disabled{background:#B4C0CC;color:#3C4A58;cursor:default}#research .r-sec{background:#fff}
+#research .r-task{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:12px;background:#fff;font-size:15px}.r-task span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#research .r-rep{background:#EEF2F6;min-height:46px;margin:4px 0 6px}
+.hb{display:grid;gap:12px}.hb>div{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:15px}.hb i{grid-column:1/-1;grid-row:2;height:10px;background:#DBE3EA;border-radius:0 4px 4px 0}.hb u{display:block;height:100%;background:#2A6FB5;border-radius:0 4px 4px 0}.hb small{font-weight:500;color:#4A5B6C}
+#research table{border-collapse:collapse;font-size:15px}#research th,#research td{text-align:left;vertical-align:top;padding:10px 10px 10px 0;border-top:1px solid #CBD5DE}
+.qs{display:grid;gap:8px;font-size:15px}.qs li{background:#fff;border-radius:12px;padding:10px 12px;overflow-wrap:anywhere}
+#research details{background:#fff;border-radius:12px;padding:12px 14px;font-size:15px}#research summary{font-weight:700;cursor:pointer}#research details p{margin:10px 0}#research .r-del{color:#C23A2B;min-height:44px;font-size:14px}
+.res .r-in{justify-content:flex-start}
+@media (min-width:760px){.phone:has(#research.res){width:min(760px,94vw);height:94dvh}}
